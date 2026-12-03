@@ -202,6 +202,7 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .c-prod{display:flex;align-items:center}
 .gchk{background:none;border:0;padding:4px;cursor:pointer;display:flex;align-items:center}
 .gchk .chk{margin:0}
+.row .chk:before{content:"";position:absolute;inset:-10px}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
 .selbar[hidden]{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;padding:8px 14px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:13px}
@@ -609,7 +610,7 @@ function stkOf(o){
 function stkHTML(o){var z=stkOf(o);return z?'<small class="stkn" title="'+esc(t('stockAvail'))+' '+fmtN(z.av)+'">'+esc(t('stkNow'))+' '+fmtN(z.st)+'</small>':''}
 function rowHTML(o){
   var mc=msgCount(o.id),od=odShort(o),sub=[sizeOf(o),o.round?o.round+t('roundSuffix'):'',od].filter(Boolean).join(' · ');
-  return '<button type="button" class="row grow'+(S.selMode&&S.sel[o.id]?' sel':'')+'" data-id="'+esc(o.id)+'"><span class="c-prod">'+(S.selMode?'<span class="chk'+(S.sel[o.id]?' on':'')+'"></span>':'')+'<span class="tx"><b>'+esc(colorOf(o)||'—')+'</b><small>'+esc(sub)+'</small></span></span>'+
+  return '<button type="button" class="row grow'+(S.sel[o.id]?' sel':'')+'" data-id="'+esc(o.id)+'"><span class="c-prod">'+(canBulk()?'<span class="chk'+(S.sel[o.id]?' on':'')+'"></span>':'')+'<span class="tx"><b>'+esc(colorOf(o)||'—')+'</b><small>'+esc(sub)+'</small></span></span>'+
     '<span class="c-round">'+esc(o.round?o.round+t('roundSuffix'):'')+(od?'<small>'+esc(od)+'</small>':'')+'</span><span class="c-qty">'+qtyHTML(o)+stkHTML(o)+'</span>'+
     '<span class="c-status">'+pill(STATUS.indexOf(o.status)>=0?o.status:'draft')+'</span><span class="c-eta">'+etaHTML(o)+'</span>'+
     '<span class="c-note">'+noteHTML(o)+'</span><span class="c-msg">'+(mc?'<span class="badge">'+mc+'</span>':'')+'</span></button>';
@@ -621,7 +622,7 @@ function groupHTML(g){
   var pr=rows.filter(function(o){return S.thumbs[o.id]})[0];
   var th=pr?'<span class="th"><img alt="" src="'+S.thumbs[pr.id]+'"></span>':'<span class="th"></span>';
   var meta=[styles.join(' / '),mgr,t('colorsN').replace('{n}',Object.keys(colors).length)].filter(Boolean).join(' · ');
-  return '<div class="table"><div class="ghd">'+(S.selMode?'<button type="button" class="gchk" data-gsel="'+esc(g.k)+'"><span class="chk'+(rows.every(function(o){return S.sel[o.id]})?' on':'')+'"></span></button>':'')+'<button type="button" class="gbtn" data-grp="'+esc(g.k)+'">'+th+'<span class="gtx"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(rows[0])+'">'+esc(t('b_'+brandOf(rows[0])))+'</span>':'')+esc(g.name)+missingTag(rows[0])+'</b><small>'+esc(meta)+'</small></span></button>'+salesMini(rows)+
+  return '<div class="table"><div class="ghd">'+(canBulk()?'<button type="button" class="gchk" data-gsel="'+esc(g.k)+'"><span class="chk'+(rows.every(function(o){return S.sel[o.id]})?' on':'')+'"></span></button>':'')+'<button type="button" class="gbtn" data-grp="'+esc(g.k)+'">'+th+'<span class="gtx"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(rows[0])+'">'+esc(t('b_'+brandOf(rows[0])))+'</span>':'')+esc(g.name)+missingTag(rows[0])+'</b><small>'+esc(meta)+'</small></span></button>'+salesMini(rows)+
     '<div class="gq">'+esc(t('totalLbl'))+' '+fmtN(total)+'<small>'+esc(t('unit'))+'</small></div>'+
     '<button type="button" class="btn" data-add="'+esc(g.name)+'" data-brand="'+brandOf(rows[0])+'" data-style="'+esc(styles[0]||'')+'">'+esc(t('addColor'))+'</button></div>'+
     rows.map(rowHTML).join('')+'</div>';
@@ -700,7 +701,7 @@ function selIds(){return Object.keys(S.sel).filter(function(k){return S.sel[k]&&
 function renderSelBar(){
   var b=$('selBar');if(!b)return;
   $('selBtn').textContent=S.selMode?t('selDone'):t('selMode');$('selBtn').hidden=!canBulk();
-  if(!S.selMode||!canBulk()||S.tab!=='list'){b.hidden=true;return}
+  if(!(S.selMode||selIds().length)||!canBulk()||S.tab!=='list'){b.hidden=true;return}
   var n=selIds().length;b.hidden=false;
   $('selCnt').textContent=t('selN').replace('{n}',n);
   var cur=$('selStat').value;$('selStat').innerHTML=STATUS.map(function(s){return '<option value="'+s+'">'+esc(t('st_'+s))+'</option>'}).join('');if(cur)$('selStat').value=cur;
@@ -1006,7 +1007,7 @@ document.addEventListener('click',function(e){
   if(el.dataset&&el.dataset.shdel!==undefined){var sr=el.closest('.shrow');if(sr){sr.remove();shipSave()}return}
   if(el.dataset&&el.dataset.gsel){var gr=grpRows(el.dataset.gsel).filter(matches),all=gr.every(function(o){return S.sel[o.id]});gr.forEach(function(o){S.sel[o.id]=!all});renderList();return}
   if(el.dataset&&el.dataset.grp){openGroup(el.dataset.grp);return}
-  if(el.classList.contains('row')){if(S.selMode){S.sel[el.dataset.id]=!S.sel[el.dataset.id];renderList();return}openDrawer(el.dataset.id);return}
+  if(el.classList.contains('row')){if(canBulk()&&e.target.closest('.chk')){S.sel[el.dataset.id]=!S.sel[el.dataset.id];renderList();return}if(S.selMode){S.sel[el.dataset.id]=!S.sel[el.dataset.id];renderList();return}openDrawer(el.dataset.id);return}
   switch(el.id){
     case 'roleKR':S.role='kr';lsSet('lvRole','kr');if(!lsGet('lvLangSet')){S.lang='ko'}renderAll();if(S.openId)reopen();break;
     case 'roleMS':askMaster(false);break;
