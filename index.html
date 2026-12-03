@@ -266,7 +266,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 
   <section id="viewList"></section>
   <section id="viewArr" hidden></section>
-  <section id="viewBuy" hidden></section></div>
+  <section id="viewBuy" hidden></section>
+  <section id="viewGz" hidden></section></div>
 </div></main>
 
 <div id="layer"></div>
@@ -304,7 +305,7 @@ var CONF=['confirmed','estimated','unknown'];
 var I18N={
  ko:{
   ttl:'LOVLOV · LESSETTER 중국사입 주문 현황',sub:'한국 팀과 중국 담당자가 같이 보는 주문 보드',
-  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
+  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzTotal:'출고 합계',gzHint:'공장에서 출고된 주문만 보여요. 출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
   fOpen:'진행 중',fAll:'전체',brandAll:'전체 브랜드',b_lovlov:'로브로브',b_lessetter:'레세터',f_brand:'브랜드',
   st_draft:'발주 전',st_ordered:'발주 완료',st_producing:'생산 중',st_ready:'생산 완료',st_shipped:'출고·운송 중',st_received:'입고 완료',st_hold:'보류',
   cf_confirmed:'확정',cf_estimated:'예정',cf_unknown:'미정',
@@ -328,7 +329,7 @@ var I18N={
  },
  zh:{
   ttl:'LOVLOV · LESSETTER 中国采购订单进度',sub:'韩国团队与中国负责人共用的订单看板',
-  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
+  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',tabGz:'广州发货',gzTitle:'广州发货情况',gzNoDate:'未填发货日',gzTotal:'发货合计',gzHint:'仅显示工厂已发货的订单。发货日、数量、运单号请在订单详情中填写。',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
   fOpen:'进行中',fAll:'全部',brandAll:'全部品牌',b_lovlov:'LOVLOV',b_lessetter:'LESSETTER',f_brand:'品牌',
   st_draft:'待下单',st_ordered:'已下单',st_producing:'生产中',st_ready:'生产完成',st_shipped:'已发货·运输中',st_received:'已入库',st_hold:'暂缓',
   cf_confirmed:'已确定',cf_estimated:'预计',cf_unknown:'待定',
@@ -586,7 +587,7 @@ function renderStrip(){
 function groupKey(o){return brandOf(o)+'|'+String(nameOf(o)).trim().toUpperCase()}
 function renderBrand(){
   var c={all:S.orders.length,lovlov:0,lessetter:0};S.orders.forEach(function(o){c[brandOf(o)]++});
-  $('brandbar').innerHTML=['all','lovlov','lessetter'].map(function(b){return '<button type="button" data-b="'+b+'" aria-pressed="'+(S.brand===b)+'">'+esc(b==='all'?t('brandAll'):t('b_'+b))+'<b>'+c[b]+'</b></button>'}).join('');
+  $('brandbar').innerHTML=['all','lovlov','lessetter'].map(function(b){return '<button type="button" data-b="'+b+'" aria-pressed="'+(S.brand===b&&S.tab!=='gz')+'">'+esc(b==='all'?t('brandAll'):t('b_'+b))+'<b>'+c[b]+'</b></button>'}).join('')+'<button type="button" data-gz="1" aria-pressed="'+(S.tab==='gz')+'">'+esc(t('tabGz'))+'<b>'+gzCount()+'</b></button>';
 }
 function odShort(o){var m=String(o.orderDate||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?(+m[2])+'/'+(+m[3]):''}
 function stkNs(z){var u=String(z==null?'':z).toUpperCase().replace(/\s/g,'');return /^(F|FREE|FR|FREESIZE|프리|프리사이즈|ONE|ONESIZE|OS)$/.test(u)?'F':u}
@@ -756,6 +757,30 @@ function renderArr(){
   if(!any)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
   $('viewArr').innerHTML=h;
 }
+function gzRows(){return S.orders.filter(function(o){if(o.status==='received'||o.status==='draft'||o.status==='hold')return false;return !!(o.shipDate||o.status==='shipped'||num(o.shippedQty)>0||shipsOf(o).length)})}
+function gzCount(){return gzRows().length}
+function renderGz(){
+  var src=gzRows().filter(function(o){return qOk(o)});
+  var gs={},keys=[];
+  src.forEach(function(o){var k=o.shipDate||'__none';if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(o)});
+  keys.sort(function(a,b){if(a==='__none')return 1;if(b==='__none')return -1;return a<b?1:-1});
+  var all=0;src.forEach(function(o){all+=num(o.shippedQty)||num(o.qty)});
+  var h='<div class="bhd"><b>'+esc(t('gzTitle'))+'</b><span class="btot">'+esc(t('gzTotal'))+' '+fmtN(all)+esc(t('unit'))+' · '+src.length+esc(t('lines'))+'</span></div><p style="color:var(--fg2);font-size:12px;margin:0 0 10px">'+esc(t('gzHint'))+'</p>';
+  if(!keys.length)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
+  keys.forEach(function(k){
+    var rows=gs[k].slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return String(a.color||'')<String(b.color||'')?-1:1});
+    var tot=0;rows.forEach(function(o){tot+=num(o.shippedQty)||num(o.qty)});
+    var label=k==='__none'?t('gzNoDate'):t('shipDt')+' '+fmtD(k);
+    h+='<div class="grp" style="--c:var(--s-shipped)"><h3 style="justify-content:space-between"><span>'+esc(label)+' · '+rows.length+esc(t('lines'))+'</span><span class="btot">'+fmtN(tot)+esc(t('unit'))+'</span></h3><div class="table">'+
+      rows.map(function(o){
+        var sub=[colorOf(o),sizeOf(o)].filter(Boolean).join(' \u00b7 '),mc=msgCount(o.id);
+        return '<button type="button" class="row arow" data-id="'+esc(o.id)+'"><span class="c-date c-eta">'+(o.eta?'<span class="mono">'+esc(fmtD(o.eta))+'</span>':'<span style="color:var(--fg2)">\u2014</span>')+'</span><span class="c-status">'+pill(o.status)+'</span>'+
+          '<span class="c-prod">'+thumbHTML(o)+'<span class="tx"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b><small>'+esc(sub)+'</small></span></span>'+
+          '<span class="c-qty">'+qtyHTML(o)+'</span><span class="c-note">'+noteHTML(o)+'</span><span class="c-msg">'+(mc?'<span class="badge">'+mc+'</span>':'')+'</span></button>';
+      }).join('')+'</div></div>';
+  });
+  $('viewGz').innerHTML=h;
+}
 function renderStatic(){
   document.documentElement.lang=S.lang==='zh'?'zh':'ko';
   document.title=t('ttl');
@@ -765,7 +790,7 @@ function renderStatic(){
   $('roleKR').setAttribute('aria-pressed',S.role==='kr');$('roleCN').setAttribute('aria-pressed',S.role==='cn');$('roleMS').setAttribute('aria-pressed',S.role==='master');
   $('langKO').setAttribute('aria-pressed',S.lang==='ko');$('langZH').setAttribute('aria-pressed',S.lang==='zh');
   $('tabList').setAttribute('aria-selected',S.tab==='list');$('tabArr').setAttribute('aria-selected',S.tab==='arr');$('tabBuy').setAttribute('aria-selected',S.tab==='buy');
-  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';
+  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';
   $('connTxt').textContent=t('conn_'+S.conn);$('conn').setAttribute('data-s',S.conn==='slow'?'wait':S.conn);
   $('addBtn').disabled=!S.authed;
   var b=$('banner');
@@ -779,7 +804,7 @@ function renderStatic(){
   $('ndStat').innerHTML=STATUS.map(function(s){return '<option value="'+s+'">'+esc(t('st_'+s))+'</option>'}).join('');$('ndStat').value=cur;
 }
 function renderAll(){
-  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();
+  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();renderGz();
   if(S.openId)syncDrawer();
 }
 
@@ -968,7 +993,8 @@ document.addEventListener('click',function(e){
   var el=e.target.closest('button,.scrim');if(!el)return;
   if(el.dataset&&el.dataset.add!==undefined){if(!S.authed)return;S.addStyle=el.dataset.style||'';$('ndForm').reset();$('ndStat').value='ordered';$('ndBrand').value=el.dataset.brand||'lovlov';$('ndName').value=el.dataset.add;$('newDlg').showModal();$('ndColor').focus();return}
   if(el.dataset&&el.dataset.bm){S.buyMode=el.dataset.bm;renderBuy();return}
-  if(el.dataset&&el.dataset.b){S.brand=el.dataset.b;lsSet('lvBrand',S.brand);renderAll();return}
+  if(el.dataset&&el.dataset.gz){S.tab='gz';location.hash='gz';renderAll();return}
+  if(el.dataset&&el.dataset.b){S.brand=el.dataset.b;lsSet('lvBrand',S.brand);if(S.tab==='gz'){S.tab='list';location.hash='list'}renderAll();return}
   if(el.dataset&&el.dataset.f){S.filter=el.dataset.f;if(S.tab!=='list'){S.tab='list';location.hash='list'}renderAll();return}
   if(el.dataset&&el.dataset.shadd!==undefined){var rr=$('shipRows');if(rr){var dv=document.createElement('div');dv.innerHTML=shipRowHTML({},'');rr.appendChild(dv.firstChild);var fi=rr.lastChild.querySelector('input');if(fi)fi.focus()}return}
   if(el.dataset&&el.dataset.shdel!==undefined){var sr=el.closest('.shrow');if(sr){sr.remove();shipSave()}return}
@@ -1022,7 +1048,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&(S.openId||S.grp)&&!$('newDlg').open)closeDrawer();
   if(e.target&&e.target.id==='msgText'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();sendMsg()}
 });
-$('q').addEventListener('input',function(e){S.q=e.target.value.trim();renderList();renderArr();renderBuy()});
+$('q').addEventListener('input',function(e){S.q=e.target.value.trim();renderList();renderArr();renderBuy();renderGz()});
 $('ndForm').addEventListener('submit',function(e){
   e.preventDefault();
   if(!S.authed){$('newDlg').close();return}
@@ -1033,7 +1059,7 @@ $('ndForm').addEventListener('submit',function(e){
   $('newDlg').close();
   var id=newId();S.orders.push(Object.assign({id:id},doc));renderAll();openDrawer(id);pending++;done(rpc('save_order',{p:pass,oid:id,patch:doc}));
 });
-function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':'list')}
+function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':'list'))}
 window.addEventListener('hashchange',function(){S.tab=tabFromHash();renderAll()});
 
 /* boot */
