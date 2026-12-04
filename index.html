@@ -306,7 +306,7 @@ var CONF=['confirmed','estimated','unknown'];
 var I18N={
  ko:{
   ttl:'LOVLOV · LESSETTER 중국사입 주문 현황',sub:'한국 팀과 중국 담당자가 같이 보는 주문 보드',
-  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'공장에서 출고된 주문만 보여요. 출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
+  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'출고지를 \'광저우\'로 선택한 주문 중 출고된 건만 보여요. 출고지·출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
   fOpen:'진행 중',fAll:'전체',brandAll:'전체 브랜드',b_lovlov:'로브로브',b_lessetter:'레세터',f_brand:'브랜드',
   st_draft:'발주 전',st_ordered:'발주 완료',st_producing:'생산 중',st_ready:'생산 완료',st_shipped:'출고·운송 중',st_received:'입고 완료',st_hold:'보류',
   cf_confirmed:'확정',cf_estimated:'예정',cf_unknown:'미정',
@@ -765,7 +765,7 @@ function renderArr(){
   if(!any)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
   $('viewArr').innerHTML=h;
 }
-function gzRows(){return S.orders.filter(function(o){if(o.status==='received'||o.status==='draft'||o.status==='hold')return false;return !!(o.shipDate||o.status==='shipped'||num(o.shippedQty)>0||shipsOf(o).length)})}
+function gzRows(){return S.orders.filter(function(o){if(o.origin!=='광저우')return false;if(o.status==='received'||o.status==='draft'||o.status==='hold')return false;return !!(o.shipDate||o.status==='shipped'||num(o.shippedQty)>0||shipsOf(o).length)})}
 function gzCount(){return gzRows().length}
 function renderGz(){
   var src=gzRows().filter(function(o){return qOk(o)});
