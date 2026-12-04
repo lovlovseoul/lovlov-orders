@@ -472,7 +472,7 @@ function openGroup(k){
   rows.forEach(function(o){total+=num(o.qty);colors[String(o.color||'').toUpperCase()]=1;var s=STATUS.indexOf(o.status)>=0?o.status:'draft';if(ss.indexOf(s)<0)ss.push(s)});
   var one=ss.length===1?ss[0]:null;
   var statusSel='<select id="g_status" data-gk="1" data-k="status"'+(S.canWrite?'':' disabled')+'>'+(one===null?'<option value="__mixed" selected>'+esc(t('grpMixed'))+'</option>':'')+STATUS.map(function(s){return '<option value="'+s+'"'+(one===s?' selected':'')+'>'+esc(t('st_'+s))+'</option>'}).join('')+'</select>';
-  var KRF=[['purchaser','text','purchasers'],['payment','pay'],['manager','text'],['style','text'],['orderDate','date']];
+  var KRF=[['color','text'],['size','text'],['round','text'],['purchaser','text','purchasers'],['payment','pay'],['manager','text'],['style','text'],['orderDate','date']];
   var CNF=[['origin','origin'],['labelSwap','lswap'],['cnWh','date'],['shipDate','date'],['eta','date'],['etaConf','conf'],['tracking','text']];
   var krLock=(S.role!=='kr'&&S.role!=='master')?' locked':'',cnLock=(S.role!=='cn'&&S.role!=='master')?' locked':'';
   $('layer').innerHTML='<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">'+
@@ -647,8 +647,8 @@ function isKR(){return S.role==='kr'||S.role==='master'}
 function isCN(){return S.role==='cn'||S.role==='master'}
 function bkFields(){
   var f=[];
-  if(isKR()){f.push(['status','status'],['orderDate','date'],['payment','pay'],['purchaser','text'],['manager','text'])}
-  if(isCN()){f.push(['origin','origin'],['labelSwap','lswap'],['cnWh','date'],['shipDate','date'],['eta','date'],['etaConf','conf'],['tracking','text'])}
+  if(isKR()){f.push(['status','status'],['name','text'],['color','text'],['size','text'],['round','text'],['style','text'],['qty','number'],['orderDate','date'],['payment','pay'],['purchaser','text'],['manager','text'],['receivedQty','number'],['defectQty','number'],['noteKo','text'])}
+  if(isCN()){f.push(['origin','origin'],['labelSwap','lswap'],['cnWh','date'],['shipDate','date'],['eta','date'],['etaConf','conf'],['shippedQty','number'],['tracking','text'])}
   return f;
 }
 function openBulk(){
@@ -675,7 +675,8 @@ function bulkApply(){
   bkFields().forEach(function(f){
     var el=$('bk_'+f[0]);if(!el)return;var v=el.value;
     if(v==='__keep')return;
-    if(f[1]==='text'||f[1]==='date'){v=String(v).trim();if(v==='')return}
+    if(f[1]==='text'||f[1]==='date'||f[1]==='number'){v=String(v).trim();if(v==='')return}
+    if(f[1]==='number'){v=Number(v);if(isNaN(v)||v<0)return}
     vals[f[0]]=v;
   });
   var keys=Object.keys(vals);
