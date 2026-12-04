@@ -451,6 +451,8 @@ function salesBlock(rows){
 }
 
 function payList(vals){var l=['','상민','대표님','제3자송금(TT)','법인카드'];(vals||[]).forEach(function(v){if(v&&l.indexOf(v)<0)l.push(v)});return l}
+function rnum(o){var n=parseInt(String(o.round==null?'':o.round).replace(/[^0-9]/g,''),10);return isNaN(n)?9999:n}
+function rowCmp(a,b){var ra=rnum(a),rb=rnum(b);if(ra!==rb)return ra-rb;var ac=String(a.color||''),bc=String(b.color||'');if(ac!==bc)return ac<bc?-1:1;var sa=String(a.size||''),sb=String(b.size||'');if(sa!==sb)return sa<sb?-1:1;return String(a.orderDate||'')<String(b.orderDate||'')?-1:1}
 function grpRows(k){return S.orders.filter(function(o){return groupKey(o)===k})}
 function gFld(f,rows,side){
   var k=f[0],type=f[1],dis=(!S.canWrite||(side!=='both'&&S.role!=='master'&&S.role!==side))?' disabled':'',vs=[];
@@ -465,7 +467,7 @@ function gFld(f,rows,side){
 function openGroup(k){
   var rows=grpRows(k);if(!rows.length)return;
   S.grp=k;S.openId=null;
-  rows=rows.slice().sort(function(a,b){var ac=String(a.color||''),bc=String(b.color||'');if(ac!==bc)return ac<bc?-1:1;return String(a.round||'')<String(b.round||'')?-1:1});
+  rows=rows.slice().sort(function(a,b){return rowCmp(a,b)});
   var total=0,colors={},ss=[];
   rows.forEach(function(o){total+=num(o.qty);colors[String(o.color||'').toUpperCase()]=1;var s=STATUS.indexOf(o.status)>=0?o.status:'draft';if(ss.indexOf(s)<0)ss.push(s)});
   var one=ss.length===1?ss[0]:null;
@@ -616,7 +618,7 @@ function rowHTML(o){
     '<span class="c-note">'+noteHTML(o)+'</span><span class="c-msg">'+(mc?'<span class="badge">'+mc+'</span>':'')+'</span></button>';
 }
 function groupHTML(g){
-  var rows=g.rows.slice().sort(function(a,b){var ac=String(a.color||''),bc=String(b.color||'');if(ac!==bc)return ac<bc?-1:1;return String(a.round||'')<String(b.round||'')?-1:1});
+  var rows=g.rows.slice().sort(function(a,b){return rowCmp(a,b)});
   var total=0,colors={},styles=[],mgr='';
   rows.forEach(function(o){total+=num(o.qty);colors[String(o.color||'').toUpperCase()]=1;if(o.style&&styles.indexOf(o.style)<0)styles.push(o.style);if(!mgr&&o.manager)mgr=o.manager});
   var pr=rows.filter(function(o){return S.thumbs[o.id]})[0];
