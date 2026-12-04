@@ -306,7 +306,7 @@ var CONF=['confirmed','estimated','unknown'];
 var I18N={
  ko:{
   ttl:'LOVLOV · LESSETTER 중국사입 주문 현황',sub:'한국 팀과 중국 담당자가 같이 보는 주문 보드',
-  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzTotal:'출고 합계',gzHint:'공장에서 출고된 주문만 보여요. 출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
+  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'공장에서 출고된 주문만 보여요. 출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
   fOpen:'진행 중',fAll:'전체',brandAll:'전체 브랜드',b_lovlov:'로브로브',b_lessetter:'레세터',f_brand:'브랜드',
   st_draft:'발주 전',st_ordered:'발주 완료',st_producing:'생산 중',st_ready:'생산 완료',st_shipped:'출고·운송 중',st_received:'입고 완료',st_hold:'보류',
   cf_confirmed:'확정',cf_estimated:'예정',cf_unknown:'미정',
@@ -330,7 +330,7 @@ var I18N={
  },
  zh:{
   ttl:'LOVLOV · LESSETTER 中国采购订单进度',sub:'韩国团队与中国负责人共用的订单看板',
-  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',tabGz:'广州发货',gzTitle:'广州发货情况',gzNoDate:'未填发货日',gzTotal:'发货合计',gzHint:'仅显示工厂已发货的订单。发货日、数量、运单号请在订单详情中填写。',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
+  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',tabGz:'广州发货',gzTitle:'广州发货情况',gzNoDate:'未填发货日',gzNoOrigin:'未指定发货地',gzTotal:'发货合计',gzHint:'仅显示工厂已发货的订单。发货日、数量、运单号请在订单详情中填写。',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
   fOpen:'进行中',fAll:'全部',brandAll:'全部品牌',b_lovlov:'LOVLOV',b_lessetter:'LESSETTER',f_brand:'品牌',
   st_draft:'待下单',st_ordered:'已下单',st_producing:'生产中',st_ready:'生产完成',st_shipped:'已发货·运输中',st_received:'已入库',st_hold:'暂缓',
   cf_confirmed:'已确定',cf_estimated:'预计',cf_unknown:'待定',
@@ -768,18 +768,22 @@ function gzCount(){return gzRows().length}
 function renderGz(){
   var src=gzRows().filter(function(o){return qOk(o)});
   var gs={},keys=[];
-  src.forEach(function(o){var k=o.shipDate||'__none';if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(o)});
-  keys.sort(function(a,b){if(a==='__none')return 1;if(b==='__none')return -1;return a<b?1:-1});
+  var OR=['광저우','빅딜리버리',''];function orK(o){return OR.indexOf(o.origin||'')<0?'':(o.origin||'')}
+  src.forEach(function(o){var k=orK(o)+'|'+(o.shipDate||'__none');if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(o)});
+  keys.sort(function(a,b){var A=a.split('|'),B=b.split('|'),ia=OR.indexOf(A[0]),ib=OR.indexOf(B[0]);if(ia!==ib)return ia-ib;if(A[1]==='__none')return 1;if(B[1]==='__none')return -1;return A[1]<B[1]?1:-1});
+  var lastO=null;
   var all=0;src.forEach(function(o){all+=num(o.shippedQty)||num(o.qty)});
   var h='<div class="bhd"><b>'+esc(t('gzTitle'))+'</b><span class="btot">'+esc(t('gzTotal'))+' '+fmtN(all)+esc(t('unit'))+' · '+src.length+esc(t('lines'))+'</span></div><p style="color:var(--fg2);font-size:12px;margin:0 0 10px">'+esc(t('gzHint'))+'</p>';
   if(!keys.length)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
-  keys.forEach(function(k){
-    var rows=gs[k].slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return String(a.color||'')<String(b.color||'')?-1:1});
+  keys.forEach(function(k0){
+    var org=k0.split('|')[0],k=k0.split('|')[1];
+    if(org!==lastO){lastO=org;var ot=0,oc=0;keys.forEach(function(kk){if(kk.split('|')[0]===org)gs[kk].forEach(function(o){oc++;ot+=num(o.shippedQty)||num(o.qty)})});h+='<div class="bhd" style="margin-top:18px"><b>'+esc(org||t('gzNoOrigin'))+'</b><span class="btot">'+fmtN(ot)+esc(t('unit'))+' \u00b7 '+oc+esc(t('lines'))+'</span></div>'}
+    var rows=gs[k0].slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return String(a.color||'')<String(b.color||'')?-1:1});
     var tot=0;rows.forEach(function(o){tot+=num(o.shippedQty)||num(o.qty)});
     var label=k==='__none'?t('gzNoDate'):t('shipDt')+' '+fmtD(k);
     h+='<div class="grp" style="--c:var(--s-shipped)"><h3 style="justify-content:space-between"><span>'+esc(label)+' · '+rows.length+esc(t('lines'))+'</span><span class="btot">'+fmtN(tot)+esc(t('unit'))+'</span></h3><div class="table">'+
       rows.map(function(o){
-        var sub=[colorOf(o),sizeOf(o),o.origin].filter(Boolean).join(' \u00b7 '),mc=msgCount(o.id);
+        var sub=[colorOf(o),sizeOf(o)].filter(Boolean).join(' \u00b7 '),mc=msgCount(o.id);
         return '<button type="button" class="row arow" data-id="'+esc(o.id)+'"><span class="c-date c-eta">'+(o.eta?'<span class="mono">'+esc(fmtD(o.eta))+'</span>':'<span style="color:var(--fg2)">\u2014</span>')+'</span><span class="c-status">'+pill(o.status)+'</span>'+
           '<span class="c-prod">'+thumbHTML(o)+'<span class="tx"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b><small>'+esc(sub)+'</small></span></span>'+
           '<span class="c-qty">'+qtyHTML(o)+'</span><span class="c-note">'+noteHTML(o)+'</span><span class="c-msg">'+(mc?'<span class="badge">'+mc+'</span>':'')+'</span></button>';
