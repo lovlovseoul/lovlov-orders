@@ -251,18 +251,28 @@ body{font-size:16px;line-height:1.6}
   .brandbar{flex-wrap:wrap}
 @media (max-width:640px){.bar .inner{gap:8px 12px}.todo{grid-template-columns:repeat(2,1fr)}.tools{gap:8px}.search{max-width:none;flex:1 1 100%}}
 .aiSteps{margin:6px 0 8px;padding-left:22px;font-size:15px}.aiRow{padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.aiRow.bad{border-color:var(--late)}.aiRow ul{margin:4px 0 2px;padding-left:18px}.aiRow li span{color:var(--fg2)}.aiRow small{display:block;color:var(--fg2)}#aiOut{max-height:38vh;overflow:auto}
-.shhint{margin:0 0 8px;font-size:14px;color:var(--fg2)}
-.shwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-table.sheet{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
-table.sheet th,table.sheet td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;vertical-align:middle}
-table.sheet thead th{position:sticky;top:0;z-index:3;background:var(--surface2);padding:8px 10px;font-size:13px;white-space:nowrap}
-table.sheet th.shs{position:sticky;left:0;z-index:2;background:var(--surface);min-width:200px;max-width:260px;padding:6px 10px;font-weight:500}
-table.sheet thead th.shs{z-index:4;background:var(--surface2)}
-table.sheet em{font-style:normal;font-size:10px;padding:0 4px;border-radius:3px;background:var(--surface);color:var(--fg2)}
-table.sheet input,table.sheet select{width:100%;border:0;border-radius:0;background:transparent;padding:8px 10px;font-size:14px;min-height:40px}
-table.sheet input:focus,table.sheet select:focus{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
-table.sheet input:disabled,table.sheet select:disabled{color:var(--fg2);opacity:1}
-.shopen{border:0;background:transparent;text-align:left;padding:0;font:inherit;cursor:pointer}
+.gzcard{margin:0 0 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.gzhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:color-mix(in srgb,var(--s-shipped) 8%,var(--surface));border-bottom:1px solid var(--line)}
+.gzdate small,.gzsum small{display:block;font-size:13px;color:var(--fg2)}
+.gzdate b{font-size:22px;line-height:1.2}
+.gzsum{text-align:right}.gzsum b{font-size:22px;font-family:var(--font-mono);font-weight:500}
+.gzst{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.gzar{font-style:normal;color:var(--fg2)}
+.gzchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font:inherit;text-align:left;min-width:92px}
+.gzchip span{font-size:12px}.gzchip b{font-size:14px;font-weight:500}
+button.gzchip{cursor:pointer}button.gzchip:hover{border-color:var(--s-shipped)}
+.gzchip.on{border-color:var(--s-shipped);color:var(--s-shipped);background:color-mix(in srgb,var(--s-shipped) 8%,var(--surface))}
+.gzchip.cur{background:var(--s-shipped);color:#fff;border-color:var(--s-shipped)}
+.gzr{display:grid!important;grid-template-columns:64px minmax(0,1.4fr) 96px minmax(0,1.6fr) 150px;gap:14px;align-items:center;padding:12px 16px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent}
+.gzr:last-child{border-bottom:0}
+.gzr:hover{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.gzth .th{flex:none;width:56px;height:72px}
+.gzmain b{display:block;font-size:16px;overflow-wrap:anywhere}.gzmain small,.gzq small,.gzs small{display:block;font-size:13px;color:var(--fg2)}
+.gzq b{font-size:18px;font-family:var(--font-mono);font-weight:500}
+.gztr{display:flex;flex-wrap:wrap;gap:6px}
+.trk{display:inline-flex;gap:6px;align-items:center;padding:3px 9px;border-radius:8px;background:var(--surface2);font-family:var(--font-mono);font-size:13px;user-select:all}
+.trk em{font-style:normal;color:var(--fg2)}.trk.none{font-family:var(--font-body);color:var(--fg2);background:transparent;border:1px dashed var(--line)}
+@media (max-width:760px){.gzr{grid-template-columns:56px 1fr auto;grid-template-areas:"th main q" "tr tr tr" "s s s"}.gzr .gzth{grid-area:th}.gzr .gzmain{grid-area:main}.gzr .gzq{grid-area:q;text-align:right}.gzr .gztr{grid-area:tr}.gzr .gzs{grid-area:s}}
 </style>
 </head>
 <body>
@@ -301,7 +311,6 @@ table.sheet input:disabled,table.sheet select:disabled{color:var(--fg2);opacity:
       <button type="button" role="tab" id="tabList" aria-selected="true"></button>
       <button type="button" role="tab" id="tabArr" aria-selected="false"></button>
       <button type="button" role="tab" id="tabBuy" aria-selected="false"></button>
-      <button type="button" role="tab" id="tabSheet" aria-selected="false">시트로 보기</button>
     </div>
     <input class="search" id="q" type="search" autocomplete="off">
     <button type="button" class="btn" id="aiBtn">Claude로 입력</button>
@@ -312,8 +321,7 @@ table.sheet input:disabled,table.sheet select:disabled{color:var(--fg2);opacity:
   <section id="viewList"></section>
   <section id="viewArr" hidden></section>
   <section id="viewBuy" hidden></section>
-  <section id="viewGz" hidden></section>
-  <section id="viewSheet" hidden></section></div>
+  <section id="viewGz" hidden></section></div>
 </div></main>
 
 <div id="layer"></div>
@@ -358,7 +366,7 @@ var CONF=['confirmed','estimated','unknown'];
 var I18N={
  ko:{
   ttl:'LOVLOV · LESSETTER 중국사입 주문 현황',sub:'한국 팀과 중국 담당자가 같이 보는 주문 보드',
-  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'출고지를 \'광저우\'로 선택한 주문 중 출고된 건만 보여요. 출고지·출고일·출고수량·운송장은 주문 상세에서 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
+  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'광저우에서 같이 나간 상품끼리 한 묶음으로 보여요. 단계 칸(광저우 도착·선적·한국 입항)을 누르면 오늘 날짜로 기록돼요. 운송장과 수량은 상품 줄을 눌러 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
   fOpen:'진행 중',fAll:'전체',brandAll:'전체 브랜드',b_lovlov:'로브로브',b_lessetter:'레세터',f_brand:'브랜드',
   st_draft:'주문 준비',st_ordered:'주문 완료',st_producing:'만드는 중',st_ready:'만들기 끝',st_shipped:'배송 중',st_received:'도착 완료',st_hold:'잠시 멈춤',
   cf_confirmed:'확정',cf_estimated:'예정',cf_unknown:'미정',
@@ -820,13 +828,16 @@ function renderArr(){
 }
 function gzRows(){return S.orders.filter(function(o){if(o.origin!=='광저우')return false;if(o.status==='received'||o.status==='draft'||o.status==='hold')return false;return !!(o.shipDate||o.status==='shipped'||num(o.shippedQty)>0||shipsOf(o).length)})}
 function gzCount(){return gzRows().length}
-function gzStage(rows,k){
+function gzStage(rows,k,gi){
   function first(f){for(var i=0;i<rows.length;i++)if(rows[i][f])return rows[i][f];return ''}
   var rc=rows.every(function(o){return o.status==='received'});
-  var st=[['stF',k==='__none'?'':k],['stG',first('gzArr')],['stB',first('boatDate')],['stP',first('portDate')],['stR',rc?'\u2713':'']];
-  var cur=-1;st.forEach(function(x,i){if(x[1])cur=i});
-  return '<div class="gzst" style="display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px">'+st.map(function(x,i){var on=i<=cur;return '<span style="display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;border:1px solid '+(on?'var(--s-shipped)':'var(--line,#ccc)')+';color:'+(on?'var(--s-shipped)':'var(--fg2)')+';'+(i===cur?'font-weight:700;background:color-mix(in srgb,var(--s-shipped) 12%,transparent)':'')+'">'+esc(t(x[0]))+(x[1]?' <span class="mono">'+esc(x[1]==='\u2713'?x[1]:fmtD(x[1]))+'</span>':'')+'</span>'}).join('<span style="color:var(--fg2)">\u203a</span>')+'</div>'}
+  var st=[['stF','shipDate',k==='__none'?'':k],['stG','gzArr',first('gzArr')],['stB','boatDate',first('boatDate')],['stP','portDate',first('portDate')],['stR','',rc?'✓':'']];
+  var cur=-1;st.forEach(function(x,i){if(x[2])cur=i});
+  var canW=S.canWrite;
+  return '<div class="gzst">'+st.map(function(x,i){var on=i<=cur,act=canW&&x[1]&&x[1]!=='shipDate';
+    return '<'+(act?'button type="button" data-gzst="'+x[1]+'" data-gzg="'+gi+'"':'span')+' class="gzchip'+(on?' on':'')+(i===cur?' cur':'')+'"><span>'+esc(t(x[0]))+'</span><b class="mono">'+(x[2]?esc(x[2]==='✓'?x[2]:fmtD(x[2])):(act?esc(S.lang==='zh'?'点击记录今天':'눌러서 오늘로 기록'):'—'))+'</b></'+(act?'button':'span')+'>'}).join('<i class="gzar">›</i>')+'</div>'}
 function renderGz(){
+  window.__gzG=[];
   var src=gzRows().filter(function(o){return qOk(o)});
   var gs={},keys=[];
   var OR=['광저우','빅딜리버리',''];function orK(o){return OR.indexOf(o.origin||'')<0?'':(o.origin||'')}
@@ -841,13 +852,18 @@ function renderGz(){
     if(org!==lastO){lastO=org;var ot=0,oc=0;keys.forEach(function(kk){if(kk.split('|')[0]===org)gs[kk].forEach(function(o){oc++;ot+=num(o.shippedQty)||num(o.qty)})});h+='<div class="bhd" style="margin-top:18px"><b>'+esc(org||t('gzNoOrigin'))+'</b><span class="btot">'+fmtN(ot)+esc(t('unit'))+' \u00b7 '+oc+esc(t('lines'))+'</span></div>'}
     var rows=gs[k0].slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return String(a.color||'')<String(b.color||'')?-1:1});
     var tot=0;rows.forEach(function(o){tot+=num(o.shippedQty)||num(o.qty)});
-    var label=k==='__none'?t('gzNoDate'):t('shipDt')+' '+fmtD(k);
-    h+='<div class="grp" style="--c:var(--s-shipped)"><h3 style="justify-content:space-between"><span>'+esc(label)+' · '+rows.length+esc(t('lines'))+'</span><span class="btot">'+fmtN(tot)+esc(t('unit'))+'</span></h3>'+gzStage(rows,k)+'<div class="table">'+
+    var label=k==='__none'?t('gzNoDate'):fmtD(k);
+    var gi=window.__gzG.length;window.__gzG.push(rows);
+    var nIt=rows.length;
+    h+='<div class="gzcard"><div class="gzhead"><div class="gzdate"><small>'+esc(t('shipDt'))+'</small><b>'+esc(label)+'</b></div><div class="gzsum"><b>'+fmtN(tot)+esc(t('unit'))+'</b><small>'+nIt+esc(t('lines'))+'</small></div></div>'+gzStage(rows,k,gi)+'<div class="gzlist">'+
       rows.map(function(o){
-        var sub=[colorOf(o),sizeOf(o)].filter(Boolean).join(' \u00b7 '),mc=msgCount(o.id);
-        return '<button type="button" class="row arow" data-id="'+esc(o.id)+'"><span class="c-date c-eta">'+(o.eta?'<span class="mono">'+esc(fmtD(o.eta))+'</span>':'<span style="color:var(--fg2)">\u2014</span>')+'</span><span class="c-status">'+pill(o.status)+'</span>'+
-          '<span class="c-prod">'+thumbHTML(o)+'<span class="tx"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b><small>'+esc(sub)+'</small></span></span>'+
-          '<span class="c-qty">'+qtyHTML(o)+'</span><span class="c-note">'+noteHTML(o)+'</span><span class="c-msg">'+(mc?'<span class="badge">'+mc+'</span>':'')+'</span></button>';
+        var sub=[colorOf(o),sizeOf(o),o.round?o.round+t('roundSuffix'):''].filter(Boolean).join(' · '),mc=msgCount(o.id),sh=shipsOf(o);
+        var trk=sh.length?sh.map(function(x){return '<span class="trk">'+esc(x.no||'')+(x.qty?'<em>×'+fmtN(num(x.qty))+'</em>':'')+'</span>'}).join(''):'<span class="trk none">'+esc(S.lang==='zh'?'未填运单号':'운송장 미입력')+'</span>';
+        return '<button type="button" class="row arow gzr" data-id="'+esc(o.id)+'"><span class="gzth">'+thumbHTML(o)+'</span>'+
+          '<span class="gzmain"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b><small>'+esc(sub)+'</small></span>'+
+          '<span class="gzq"><b>'+fmtN(num(o.shippedQty)||num(o.qty))+esc(t('unit'))+'</b><small>'+esc(t('f_qty'))+' '+fmtN(num(o.qty))+'</small></span>'+
+          '<span class="gztr">'+trk+'</span>'+
+          '<span class="gzs">'+pill(o.status)+(o.eta?'<small>'+esc(t('hEta'))+' <span class="mono">'+esc(fmtD(o.eta))+'</span></small>':'')+(mc?' <span class="badge">'+mc+'</span>':'')+'</span></button>';
       }).join('')+'</div></div>';
   });
   $('viewGz').innerHTML=h;
@@ -945,40 +961,13 @@ function aiApply(){
   aiPlan.forEach(function(x){save(x.id,x.patch)});
   aiPlan=[];$('aiDlg').close();toast(L('저장했어요','已保存')+' ('+n+')');
 }
-/* sheet view: edit cells directly, like a spreadsheet */
-var SH_COLS=[['status','sel','both',112],['qty','number','kr',78],['color','text','kr',110],['size','text','kr',80],['round','text','kr',56],['receivedQty','number','kr',84],['origin','sel','cn',104],['shipDate','date','cn',138],['boatDate','date','cn',138],['eta','date','cn',138],['shippedQty','number','cn',84],['tracking','text','cn',190],['noteKo','text','kr',200]];
-function shEditable(side){return S.canWrite&&(S.role==='master'||side==='both'||S.role===side)}
-function shCell(o,c){
-  var k=c[0],ty=c[1],dis=shEditable(c[2])?'':' disabled',v=o[k]==null?'':o[k],w=c[3];
-  var st='style="min-width:'+w+'px"';
-  if(k==='status'){var cur=STATUS.indexOf(o.status)>=0?o.status:'draft';return '<td><select data-sh-id="'+esc(o.id)+'" data-sh-k="status" '+st+dis+'>'+STATUS.map(function(x){return '<option value="'+x+'"'+(cur===x?' selected':'')+'>'+esc(t('st_'+x))+'</option>'}).join('')+'</select></td>'}
-  if(k==='origin')return '<td><select data-sh-id="'+esc(o.id)+'" data-sh-k="origin" '+st+dis+'>'+ORIGINS.map(function(x){return '<option value="'+x+'"'+((o.origin||'')===x?' selected':'')+'>'+esc(x||'—')+'</option>'}).join('')+'</select></td>';
-  return '<td><input data-sh-id="'+esc(o.id)+'" data-sh-k="'+k+'" type="'+ty+'" '+(ty==='number'?'min="0" inputmode="numeric" ':'')+st+' value="'+esc(v)+'"'+dis+'></td>';
-}
-function renderSheet(){
-  var box=$('viewSheet');if(!box||S.tab!=='sheet')return;
-  var ae=document.activeElement;if(ae&&box.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;
-  var rows=S.orders.filter(matches).slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return rowCmp(a,b)});
-  var head='<tr><th class="shs">'+esc(t('hProd2'))+'</th>'+SH_COLS.map(function(c){return '<th>'+esc(c[0]==='status'?t('status'):t('f_'+c[0]))+(c[2]==='cn'?' <em>CN</em>':'')+'</th>'}).join('')+'</tr>';
-  var body=rows.map(function(o){
-    return '<tr data-sh-row="'+esc(o.id)+'"><th class="shs"><button type="button" class="shopen" data-id="'+esc(o.id)+'"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b></button></th>'+SH_COLS.map(function(c){return shCell(o,c)}).join('')+'</tr>';
-  }).join('');
-  box.innerHTML='<p class="shhint">'+esc(S.lang==='zh'?'直接点击单元格修改，会自动保存，其他人的修改约8秒内显示。回车键移到下一行。':'칸을 눌러 바로 고치세요. 자동으로 저장되고, 다른 사람이 고친 내용은 8초쯤 뒤에 보여요. Enter를 누르면 아래 칸으로 이동해요.')+'</p><div class="shwrap"><table class="sheet"><thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="'+(SH_COLS.length+1)+'" class="empty">'+esc(t('emptyFilter'))+'</td></tr>')+'</tbody></table></div>';
-}
-function shCommit(el){
-  var id=el.getAttribute('data-sh-id'),k=el.getAttribute('data-sh-k'),o=byId(id);if(!o||!k)return;
-  var v=el.value,col=null;SH_COLS.forEach(function(c){if(c[0]===k)col=c});
-  if(col&&col[1]==='number'){if(v==='')v=0;v=Number(v);if(isNaN(v)||v<0){el.value=o[k]==null?'':o[k];return}}
-  var old=o[k]==null?'':o[k];if(String(old)===String(v))return;
-  var patch={};patch[k]=v;save(id,patch);
-}
-document.addEventListener('change',function(e){var el=e.target;if(el&&el.getAttribute&&el.getAttribute('data-sh-k'))shCommit(el)});
-document.addEventListener('keydown',function(e){
-  var el=e.target;if(!el||!el.getAttribute||!el.getAttribute('data-sh-k')||e.key!=='Enter')return;
-  e.preventDefault();var k=el.getAttribute('data-sh-k'),tr=el.closest('tr');if(el.tagName==='INPUT')shCommit(el);
-  var nx=tr&&tr.nextElementSibling,t2=nx&&nx.querySelector('[data-sh-k="'+k+'"]:not([disabled])');if(t2){t2.focus();if(t2.select)t2.select()}else el.blur();
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-gzst]');if(!b||!S.canWrite)return;
+  var rows=(window.__gzG||[])[Number(b.getAttribute('data-gzg'))],k=b.getAttribute('data-gzst');if(!rows)return;
+  var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  rows.forEach(function(o){if(!o[k]){var p={};p[k]=ds;if(k==='portDate')p.eta=ds;save(o.id,p)}});
+  toast((S.lang==='zh'?'已记录 ':'기록했어요 ')+fmtD(ds));
 });
-document.addEventListener('focusout',function(e){var b=$('viewSheet');if(b&&b.contains(e.target)&&S.tab==='sheet')setTimeout(function(){var ae=document.activeElement;if(!(ae&&b.contains(ae)))renderSheet()},120)});
 function renderStatic(){
   document.documentElement.lang=S.lang==='zh'?'zh':'ko';
   document.title=t('ttl');
@@ -988,7 +977,7 @@ function renderStatic(){
   $('roleKR').setAttribute('aria-pressed',S.role==='kr');$('roleCN').setAttribute('aria-pressed',S.role==='cn');$('roleMS').setAttribute('aria-pressed',S.role==='master');
   $('langKO').setAttribute('aria-pressed',S.lang==='ko');$('langZH').setAttribute('aria-pressed',S.lang==='zh');
   $('tabList').setAttribute('aria-selected',S.tab==='list');$('tabArr').setAttribute('aria-selected',S.tab==='arr');$('tabBuy').setAttribute('aria-selected',S.tab==='buy');
-  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';$('viewSheet').hidden=S.tab!=='sheet';$('tabSheet').setAttribute('aria-selected',S.tab==='sheet');$('tabSheet').textContent=S.lang==='zh'?'表格视图':'시트로 보기';
+  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';
   $('connTxt').textContent=t('conn_'+S.conn);$('conn').setAttribute('data-s',S.conn==='slow'?'wait':S.conn);
   $('addBtn').disabled=!S.authed;
   var b=$('banner');
@@ -1002,7 +991,7 @@ function renderStatic(){
   $('ndStat').innerHTML=STATUS.map(function(s){return '<option value="'+s+'">'+esc(t('st_'+s))+'</option>'}).join('');$('ndStat').value=cur;
 }
 function renderAll(){
-  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();renderGz();renderSheet();
+  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();renderGz();
   if(S.openId)syncDrawer();
 }
 
@@ -1208,7 +1197,6 @@ document.addEventListener('click',function(e){
     case 'langZH':S.lang='zh';lsSet('lvLang','zh');lsSet('lvLangSet','1');renderAll();if(S.openId)reopen();break;
     case 'tabList':S.tab='list';location.hash='list';renderAll();break;
     case 'tabArr':S.tab='arr';location.hash='arrivals';renderAll();break;
-    case 'tabSheet':S.tab='sheet';location.hash='sheet';renderAll();break;
     case 'tabBuy':S.tab='buy';location.hash='buy';renderAll();break;
     case 'aiBtn':aiOpen();break;
     case 'aiCopy':aiCopy();break;
@@ -1264,7 +1252,7 @@ $('ndForm').addEventListener('submit',function(e){
   $('newDlg').close();
   var id=newId();S.orders.push(Object.assign({id:id},doc));renderAll();openDrawer(id);pending++;done(rpc('save_order',{p:pass,oid:id,patch:doc}));
 });
-function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':(location.hash==='#sheet'?'sheet':'list')))}
+function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':'list'))}
 window.addEventListener('hashchange',function(){S.tab=tabFromHash();renderAll()});
 
 /* boot */
