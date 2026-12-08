@@ -83,7 +83,9 @@ main{padding-block:16px 64px}
 
 /* tabs + tools */
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 10px}
-.tabs{display:flex;gap:4px;margin-right:auto}
+.tabs{display:none}
+#selBtn{display:none!important}
+.tools .search{margin-left:auto}
 .tabs button{border:0;background:transparent;padding:8px 12px;font-size:14px;color:var(--fg2);border-bottom:2px solid transparent}
 .tabs button[aria-selected="true"]{color:var(--fg);font-weight:700;border-bottom-color:var(--accent)}
 .search{min-width:0;flex:1 1 180px;max-width:280px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
@@ -829,7 +831,7 @@ function renderArr(){
   if(!any)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
   $('viewArr').innerHTML=h;
 }
-function gzRows(){return S.orders.filter(function(o){return o.status!=='hold'&&inBrand(o)})}
+function gzRows(){return S.orders.filter(function(o){if(!inBrand(o))return false;var f=S.filter;if(f==='all')return true;if(f==='open')return OPEN.indexOf(o.status)>=0;return o.status===f})}
 function gzCount(){return gzRows().length}
 function gzStage(rows,k,gi){
   function first(f){for(var i=0;i<rows.length;i++)if(rows[i][f])return rows[i][f];return ''}
@@ -1213,7 +1215,7 @@ document.addEventListener('click',function(e){
   if(el.dataset&&el.dataset.bm){S.buyMode=el.dataset.bm;renderBuy();return}
   if(el.dataset&&el.dataset.gz){S.tab='gz';location.hash='gz';renderAll();return}
   if(el.dataset&&el.dataset.b){S.brand=el.dataset.b;lsSet('lvBrand',S.brand);renderAll();return}
-  if(el.dataset&&el.dataset.f){S.filter=el.dataset.f;if(S.tab!=='list'){S.tab='list';location.hash='list'}renderAll();return}
+  if(el.dataset&&el.dataset.f){S.filter=el.dataset.f;S.tab='gz';renderAll();return}
   if(el.dataset&&el.dataset.shadd!==undefined){var rr=$('shipRows');if(rr){var dv=document.createElement('div');dv.innerHTML=shipRowHTML({},'');rr.appendChild(dv.firstChild);var fi=rr.lastChild.querySelector('input');if(fi)fi.focus()}return}
   if(el.dataset&&el.dataset.shdel!==undefined){var sr=el.closest('.shrow');if(sr){sr.remove();shipSave()}return}
   if(el.dataset&&el.dataset.gsel){var gr=grpRows(el.dataset.gsel).filter(matches),all=gr.every(function(o){return S.sel[o.id]});gr.forEach(function(o){S.sel[o.id]=!all});renderList();return}
@@ -1283,7 +1285,7 @@ $('ndForm').addEventListener('submit',function(e){
   $('newDlg').close();
   var id=newId();S.orders.push(Object.assign({id:id},doc));renderAll();openDrawer(id);pending++;done(rpc('save_order',{p:pass,oid:id,patch:doc}));
 });
-function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#list'?'list':'gz'))}
+function tabFromHash(){return 'gz'}
 window.addEventListener('hashchange',function(){S.tab=tabFromHash();renderAll()});
 
 /* boot */
