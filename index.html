@@ -259,6 +259,7 @@ body{font-size:16px;line-height:1.6}
 .gzst{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .gzar{font-style:normal;color:var(--fg2)}
 .gzchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg2);font:inherit;text-align:left;min-width:92px}
+.gzclr{border:0;background:transparent;color:var(--fg2);font-size:18px;line-height:1;padding:4px 6px;margin-left:-4px;cursor:pointer;border-radius:8px}.gzclr:hover{background:var(--line);color:var(--late)}
 .gzchip span{font-size:12px}.gzchip b{font-size:14px;font-weight:500}
 button.gzchip{cursor:pointer}button.gzchip:hover{border-color:var(--s-shipped)}
 .gzchip.on{border-color:var(--s-shipped);color:var(--s-shipped);background:color-mix(in srgb,var(--s-shipped) 8%,var(--surface))}
@@ -841,7 +842,7 @@ function gzStage(rows,k,gi){
   return '<div class="gzst">'+st.map(function(x,i){var on=i<=cur,act=canW&&!!x[1]&&true;
     var lbl=t(x[0])+(i===2&&org?' \u00b7 '+org:'');
     var val=i===0?'\u2713':(x[2]?(x[2]==='\u2713'?x[2]:fmtD(x[2])):(act?(S.lang==='zh'?'点击选择日期':'눌러서 날짜 선택'):'\u2014'));
-    return '<'+(act?'button type="button" data-gzst="'+x[1]+'" data-gzg="'+gi+'"':'span')+' class="gzchip'+(on?' on':'')+(i===cur?' cur':'')+'"><span>'+esc(lbl)+'</span><b class="mono">'+esc(val)+'</b></'+(act?'button':'span')+'>'}).join('<i class="gzar">\u203a</i>')+'</div>'}
+    return '<'+(act?'button type="button" data-gzst="'+x[1]+'" data-gzg="'+gi+'"':'span')+' class="gzchip'+(on?' on':'')+(i===cur?' cur':'')+'"><span>'+esc(lbl)+'</span><b class="mono">'+esc(val)+'</b></'+(act?'button':'span')+'>'+(act&&x[1]&&x[2]&&x[2]!==' '?'<button type="button" class="gzclr" data-gzclr="'+x[1]+'" data-gzg="'+gi+'" title="'+(S.lang==='zh'?'清除':'날짜 지우기')+'" aria-label="'+(S.lang==='zh'?'清除':'날짜 지우기')+'">\u00d7</button>':'')}).join('<i class="gzar">\u203a</i>')+'</div>'}
 function renderGz(){
   window.__gzG=[];
   var src=gzRows().filter(function(o){return qOk(o)});
@@ -968,6 +969,20 @@ function aiApply(){
   aiPlan=[];$('aiDlg').close();toast(L('저장했어요','已保存')+' ('+n+')');
 }
 document.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('[data-gzclr]');if(!c||!S.canWrite)return;
+  e.stopPropagation();
+  var gg=c.getAttribute('data-gzg'),rows=gg==='D'?window.__gzD:(window.__gzG||[])[Number(gg)],k=c.getAttribute('data-gzclr');if(!rows)return;
+  clearStage(rows,k);
+},true);
+function clearStage(rows,k){
+  rows.forEach(function(o){var p={};p[k]='';
+    if(k==='shipDate'){if(o.status==='shipped'||o.status==='warehouse'||o.status==='received')p.status='ordered';p.gzArr='';p.portDate=''}
+    else if(k==='gzArr'){if(o.status==='warehouse'||o.status==='received')p.status=o.shipDate?'shipped':'ordered';p.portDate=''}
+    else{if(o.status==='received')p.status=o.gzArr?'warehouse':(o.shipDate?'shipped':'ordered')}
+    save(o.id,p)});
+  toast(S.lang==='zh'?'已清除日期':'날짜를 지웠어요');
+}
+document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-gzst]');if(!b||!S.canWrite)return;
   var gg=b.getAttribute('data-gzg'),rows=gg==='D'?window.__gzD:(window.__gzG||[])[Number(gg)],k=b.getAttribute('data-gzst');if(!rows)return;
   var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
@@ -977,7 +992,7 @@ document.addEventListener('click',function(e){
   document.body.appendChild(inp);
   var done=false;function fin(){if(inp.parentNode)inp.parentNode.removeChild(inp)}
   inp.addEventListener('change',function(){
-    if(done||!inp.value){fin();return}done=true;var v=inp.value;
+    if(done){fin();return}done=true;var v=inp.value;if(!v){clearStage(rows,k);fin();return}
     rows.forEach(function(o){var p={};p[k]=v;if(k==='shipDate'){if(o.status==='ordered')p.status='shipped'}else if(k==='gzArr'){if(o.status!=='received')p.status='warehouse'}else{p.status='received';if(!o.eta||o.eta===o.portDate)p.eta=v}save(o.id,p)});
     toast((S.lang==='zh'?'已记录 ':'기록했어요 ')+fmtD(v));fin()});
   inp.addEventListener('blur',function(){setTimeout(fin,300)});
