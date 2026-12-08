@@ -308,7 +308,8 @@ button.gzchip{cursor:pointer}button.gzchip:hover{border-color:var(--s-shipped)}
 
   <div class="tools">
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tabList" aria-selected="true"></button>
+      <button type="button" role="tab" id="tabGz" aria-selected="true"></button>
+      <button type="button" role="tab" id="tabList" aria-selected="false"></button>
       <button type="button" role="tab" id="tabArr" aria-selected="false"></button>
       <button type="button" role="tab" id="tabBuy" aria-selected="false"></button>
     </div>
@@ -367,7 +368,7 @@ var CONF=['confirmed','estimated','unknown'];
 var I18N={
  ko:{
   ttl:'LOVLOV · LESSETTER 중국사입 주문 현황',sub:'한국 팀과 중국 담당자가 같이 보는 주문 보드',
-  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'광저우 출고',gzTitle:'광저우 출고 현황',gzNoDate:'출고일 미입력',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'광저우에서 같이 나간 상품끼리 한 묶음으로 보여요. 단계 칸(창고 도착·한국 도착)을 누르면 달력에서 날짜를 골라 기록되고 상태도 바뀌어요. 운송장과 수량은 상품 줄을 눌러 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
+  tabList:'주문 목록',tabArr:'도착 일정',tabBuy:'구매 내역',tabGz:'출고 현황',gzTitle:'전체 출고 현황',gzNoDate:'아직 출고 전',gzNoOrigin:'출고지 미지정',gzTotal:'출고 합계',gzHint:'같은 날 같이 나간 상품끼리 한 묶음으로 보여요. 단계 칸(창고 도착·한국 도착)을 누르면 달력에서 날짜를 골라 기록되고 상태도 바뀌어요. 운송장과 수량은 상품 줄을 눌러 입력해요.',buyTodo:'아직 안 산 것',buyAll:'전체',buyTitle:'구매자별 구매 내역',g_대표님:'대표님 구매',g_상민:'상민 구매',g_none:'구매자 미지정',hProd2:'상품',hColorSize:'색상 / 사이즈',hPay:'결제',hTotal:'합계',add:'주문 추가',search:'상품·색상·메모 검색',
   fOpen:'진행 중',fAll:'전체',brandAll:'전체 브랜드',b_lovlov:'로브로브',b_lessetter:'레세터',f_brand:'브랜드',
   st_draft:'주문 완료',st_ordered:'주문 완료',st_producing:'주문 완료',st_ready:'주문 완료',st_shipped:'배송 중',st_warehouse:'창고 도착',st_received:'한국 도착',st_hold:'잠시 멈춤',
   cf_confirmed:'확정',cf_estimated:'예정',cf_unknown:'미정',
@@ -391,7 +392,7 @@ var I18N={
  },
  zh:{
   ttl:'LOVLOV · LESSETTER 中国采购订单进度',sub:'韩国团队与中国负责人共用的订单看板',
-  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',tabGz:'广州发货',gzTitle:'广州发货情况',gzNoDate:'未填发货日',gzNoOrigin:'未指定发货地',gzTotal:'发货合计',gzHint:'仅显示工厂已发货的订单。发货日、数量、运单号请在订单详情中填写。',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
+  tabList:'订单列表',tabArr:'到货日程',tabBuy:'采购记录',tabGz:'发货情况',gzTitle:'全部发货情况',gzNoDate:'未填发货日',gzNoOrigin:'未指定发货地',gzTotal:'发货合计',gzHint:'仅显示工厂已发货的订单。发货日、数量、运单号请在订单详情中填写。',buyTodo:'尚未购买',buyAll:'全部',buyTitle:'按采购人查看采购记录',g_대표님:'老板采购',g_상민:'상민采购',g_none:'未指定采购人',hProd2:'商品',hColorSize:'颜色 / 尺码',hPay:'付款',hTotal:'合计',add:'新增订单',search:'搜索商品、颜色、备注',
   fOpen:'进行中',fAll:'全部',brandAll:'全部品牌',b_lovlov:'LOVLOV',b_lessetter:'LESSETTER',f_brand:'品牌',
   st_draft:'已下单',st_ordered:'已下单',st_producing:'已下单',st_ready:'已下单',st_shipped:'运输中',st_warehouse:'到达仓库',st_received:'到达韩国',st_hold:'暂缓',
   cf_confirmed:'已确定',cf_estimated:'预计',cf_unknown:'待定',
@@ -424,7 +425,7 @@ function lsLab(c){return LSW.indexOf(c)>0?c:t('ls_'+(c||'unk'))}
 var CN_FIELDS=[['origin','origin'],['labelSwap','lswap'],['cnWh','date'],['shipDate','date'],['gzArr','date'],['boatDate','date'],['portDate','date'],['eta','date'],['etaConf','conf'],['shippedQty','number'],['tracking','text'],['noteZh','area']];
 
 var HELP={ko:"<h3>1. 시작하기</h3><ul><li>주소로 접속해 이름과 공통 암호를 입력하면 들어갈 수 있어요. 암호는 외부에 공유하지 마세요.</li><li>오른쪽 위에서 언어(한국어 / 中文)와 역할을 고를 수 있어요. 한국 직원은 '한국 직원', 중국 담당자는 '中国负责人'을 선택하세요.</li><li>'마스터'는 마스터 암호를 입력하면 한국·중국 칸을 모두 수정할 수 있어요.</li></ul><h3>2. 화면 보는 법</h3><ul><li>맨 위 칩은 상태별 주문 건수와 수량이에요. 칩을 누르면 그 상태만 모아 볼 수 있어요.</li><li>탭은 '주문 목록' / '도착 일정' / '구매 내역'이 있고, 검색창에서 상품명·색상·메모 등으로 찾을 수 있어요.</li><li>브랜드(LOVLOV / LESSETTER) 버튼으로 브랜드별로 나눠 볼 수 있어요.</li><li>목록은 상품별로 묶여 있고, 각 줄은 색상·사이즈 옵션이에요. 차수 아래 작은 글씨는 주문 날짜, 수량 아래 파란 글씨는 현재고예요.</li></ul><h3>3. 상태 흐름</h3><ul><li>주문 완료 → 배송 중 → 창고 도착(빅딜리버리 또는 광저우) → 한국 도착 순서로 진행돼요. 멈춰 있는 건은 '잠시 멈춤'을 써요.</li></ul><h3>4. 한국 직원이 하는 일</h3><ul><li>옵션 줄을 누르면 오른쪽에 상세창이 열려요. 색상·사이즈·수량·차수·주문날짜·결제·구매자·상태·메모를 바꾸면 칸을 벗어날 때 자동 저장돼요.</li><li>상품 이름(제목)을 누르면 그 상품의 모든 옵션을 한 번에 수정하는 창이 열려요. 사진과 판매 추이·재고도 여기서 볼 수 있어요.</li><li>'색상 추가' 버튼은 같은 상품에 옵션을 더하고, 오른쪽 위 '+ 주문 추가'는 새 상품을 등록해요.</li><li>'선택' 버튼을 누르면 체크박스가 생겨요. 여러 줄(또는 상품 전체)을 체크하고 아래 바에서 상태를 고른 뒤 '상태 변경'을 누르면 한 번에 바뀌어요. 같은 바의 '일괄 수정'으로 운송장번호·출고일 같은 여러 칸을 한 번에 바꾸고, '삭제'로 한 번에 지울 수 있어요(삭제는 한국 직원·마스터만, 중국 담당자는 중국 담당 칸만 일괄 수정).</li></ul><h3>5. 중국 담당자가 하는 일</h3><ul><li>생산처, 라벨 교체(갈이) 가능 여부(가능 / 불가 / 미확인), 중국 창고 도착일, 중국 공장 출고일, 한국 입고 예정일(확정 / 예상), 운송장번호, 중국어 메모를 입력해요.</li><li>운송장번호를 처음 입력하면 상태가 자동으로 '배송 중'으로 바뀌어요. 수량을 나눠 보내면 '+ 운송장 추가'로 운송장번호를 여러 개 넣고 각각 수량을 적으세요. 한국 쪽 상태 칸은 중국 담당자가 직접 바꿀 수 없어요.</li><li>궁금한 점은 상세창 아래 메시지 칸에 남기면 한국 직원이 볼 수 있어요. 사진도 올릴 수 있어요.</li></ul><h3>6. 자동으로 되는 것</h3><ul><li>입출고 시트에 입고 수량이 들어오면 해당 주문이 '도착 완료'로 자동 변경돼요(레세터 등 시트와 연결된 상품).</li><li>판매 대시보드와 연결되어 최근 7일 판매, 누적 판매, 현재고가 표시돼요. 상품명이 달라 매칭되지 않으면 표시되지 않을 수 있어요.</li><li>다른 사람이 수정한 내용은 몇 초 안에 자동으로 화면에 반영돼요.</li></ul><h3>7. 알아두세요</h3><ul><li>같은 칸을 동시에 고치면 마지막에 저장한 값이 적용돼요.</li><li>저장이 안 되면 화면 위에 연결 상태가 표시돼요. 연결을 확인한 뒤 다시 시도하세요.</li><li>문의나 오류는 담당자에게 알려 주세요.</li></ul>",zh:"<h3>1. 如何开始</h3><ul><li>打开网址，输入姓名和共用密码即可进入。请勿向外部泄露密码。</li><li>右上角可选择语言（한국어 / 中文）和身份。韩国员工选“한국 직원”，中国负责人选“中国负责人”。</li><li>“마스터”（管理员）需输入管理员密码，可修改韩方和中方的所有栏位。</li></ul><h3>2. 界面说明</h3><ul><li>最上方的标签显示各状态的订单数和数量，点击标签可只查看该状态。</li><li>有“订单列表 / 到货日程 / 采购记录”三个标签页，搜索框可按商品名、颜色、备注等查找。</li><li>可用品牌按钮（LOVLOV / LESSETTER）按品牌筛选。</li><li>列表按商品分组，每一行是颜色·尺码选项。批次下面的小字是下单日期，数量下面的蓝色小字是当前库存。</li></ul><h3>3. 状态流程</h3><ul><li>按“待下单 → 已下单 → 生产中 → 生产完成 → 已发货·运输中 → 已入库”顺序进行；暂时停止的订单使用“暂缓”。</li><li>“待下单”表示只是计划了数量，还没有向工厂下单。</li></ul><h3>4. 韩国员工的操作</h3><ul><li>点击选项行，右侧会打开详情窗口。修改颜色、尺码、数量、批次、下单日期、付款、采购人、状态、备注后，离开该栏位即自动保存。</li><li>点击商品名称（标题），会打开该商品所有选项的批量修改窗口，也可以查看照片、销售趋势和库存。</li><li>“색상 추가”按钮用于给同一商品增加选项，右上角“+ 주문 추가”用于登记新商品。</li><li>点击“선택”按钮会出现复选框。勾选多行（或整个商品），在下方栏选择状态后点击“상태 변경”，即可一次性修改。同一栏的“批量修改”可一次修改运单号、发货日期等多个栏位，“删除”可一次删除（删除仅限韩国员工和管理员，中国负责人只能批量修改中方栏位）。</li></ul><h3>5. 中国负责人的操作</h3><ul><li>请填写：工厂、可否换标签（可以 / 不可以 / 未确认）、中国仓库到货日、中国工厂发货日、预计韩国入库日（确定 / 预计）、运单号、中文备注。</li><li>首次填写运单号后，状态会自动变为“已发货·运输中”。如果分批发货，请点“+ 添加运单”填写多个运单号及各自数量。韩方的状态栏中国负责人不能直接修改。</li><li>有疑问请在详情窗口下方的留言栏留言，韩国员工可以看到。也可以上传照片。</li></ul><h3>6. 自动功能</h3><ul><li>出入库表格中录入入库数量后，对应订单会自动变为“已入库”（与表格关联的商品，如 LESSETTER 等）。</li><li>与销售看板关联，会显示近7天销量、累计销量和当前库存。商品名称不一致无法匹配时，可能不显示。</li><li>其他人修改的内容几秒内会自动同步到画面上。</li></ul><h3>7. 注意事项</h3><ul><li>多人同时修改同一栏位时，以最后保存的值为准。</li><li>如果无法保存，画面上方会显示连接状态，请检查网络后重试。</li><li>如有问题或错误，请联系负责人。</li></ul>"};
-var S={sel:{},selMode:false,buyMode:'todo',brand:'all',lang:'ko',role:'kr',orders:[],msgs:[],filter:'open',q:'',tab:'list',openId:null,canWrite:true,conn:'wait',loaded:false,authed:false,thumbs:{},fullCache:{}};
+var S={sel:{},selMode:false,buyMode:'todo',brand:'all',lang:'ko',role:'kr',orders:[],msgs:[],filter:'open',q:'',tab:'gz',openId:null,canWrite:true,conn:'wait',loaded:false,authed:false,thumbs:{},fullCache:{}};
 var SB_URL='https://cowldnolxmmfzdhqpmrg.supabase.co',SB_KEY='sb_publishable_Tpv_X8GtD6EYagdpyxseXQ_5196Xd_a',pass='',uname='',pending=0,pollTimer=null,lastSig='',thumbSig='',delTimer=null,toastTimer=null;
 var $=function(id){return document.getElementById(id)};
 function sd(){return S.role==='master'?'kr':S.role}
@@ -655,7 +656,7 @@ function renderStrip(){
 function groupKey(o){return brandOf(o)+'|'+String(nameOf(o)).trim().toUpperCase()}
 function renderBrand(){
   var c={all:S.orders.length,lovlov:0,lessetter:0};S.orders.forEach(function(o){c[brandOf(o)]++});
-  $('brandbar').innerHTML=['all','lovlov','lessetter'].map(function(b){return '<button type="button" data-b="'+b+'" aria-pressed="'+(S.brand===b&&S.tab!=='gz')+'">'+esc(b==='all'?t('brandAll'):t('b_'+b))+'<b>'+c[b]+'</b></button>'}).join('')+'<button type="button" data-gz="1" aria-pressed="'+(S.tab==='gz')+'">'+esc(t('tabGz'))+'<b>'+gzCount()+'</b></button>';
+  $('brandbar').innerHTML=['all','lovlov','lessetter'].map(function(b){return '<button type="button" data-b="'+b+'" aria-pressed="'+(S.brand===b)+'">'+esc(b==='all'?t('brandAll'):t('b_'+b))+'<b>'+c[b]+'</b></button>'}).join('');
 }
 function odShort(o){var m=String(o.orderDate||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?(+m[2])+'/'+(+m[3]):''}
 function stkNs(z){var u=String(z==null?'':z).toUpperCase().replace(/\s/g,'');return /^(F|FREE|FR|FREESIZE|프리|프리사이즈|ONE|ONESIZE|OS)$/.test(u)?'F':u}
@@ -827,7 +828,7 @@ function renderArr(){
   if(!any)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
   $('viewArr').innerHTML=h;
 }
-function gzRows(){return S.orders.filter(function(o){if(o.origin!=='광저우')return false;if(o.status==='received'||o.status==='hold')return false;return !!(o.shipDate||o.status==='shipped'||num(o.shippedQty)>0||shipsOf(o).length)})}
+function gzRows(){return S.orders.filter(function(o){return o.status!=='hold'&&inBrand(o)})}
 function gzCount(){return gzRows().length}
 function gzStage(rows,k,gi){
   function first(f){for(var i=0;i<rows.length;i++)if(rows[i][f])return rows[i][f];return ''}
@@ -846,14 +847,14 @@ function renderGz(){
   var src=gzRows().filter(function(o){return qOk(o)});
   var gs={},keys=[];
   var OR=['광저우','빅딜리버리',''];function orK(o){return OR.indexOf(o.origin||'')<0?'':(o.origin||'')}
-  src.forEach(function(o){var k=orK(o)+'|'+(o.shipDate||'__none');if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(o)});
-  keys.sort(function(a,b){var A=a.split('|'),B=b.split('|'),ia=OR.indexOf(A[0]),ib=OR.indexOf(B[0]);if(ia!==ib)return ia-ib;if(A[1]==='__none'&&B[1]!=='__none')return 1;if(B[1]==='__none'&&A[1]!=='__none')return -1;if(A[1]!==B[1])return A[1]<B[1]?1:-1;return A[2]<B[2]?1:-1});
+  src.forEach(function(o){var k=orK(o)+'|'+(o.shipDate||('__none'+o.id));if(!gs[k]){gs[k]=[];keys.push(k)}gs[k].push(o)});
+  keys.sort(function(a,b){var A=a.split('|'),B=b.split('|'),ia=OR.indexOf(A[0]),ib=OR.indexOf(B[0]);if(ia!==ib)return ia-ib;var na=A[1].indexOf('__none')===0,nb=B[1].indexOf('__none')===0;if(na&&!nb)return 1;if(nb&&!na)return -1;if(A[1]!==B[1])return A[1]<B[1]?1:-1;return A[2]<B[2]?1:-1});
   var lastO=null;
   var all=0;src.forEach(function(o){all+=num(o.shippedQty)||num(o.qty)});
   var h='<div class="bhd"><b>'+esc(t('gzTitle'))+'</b><span class="btot">'+esc(t('gzTotal'))+' '+fmtN(all)+esc(t('unit'))+' · '+src.length+esc(t('lines'))+'</span></div><p style="color:var(--fg2);font-size:12px;margin:0 0 10px">'+esc(t('gzHint'))+'</p>';
   if(!keys.length)h+='<div class="table"><div class="empty"><b>'+esc(t('emptyFilter'))+'</b></div></div>';
   keys.forEach(function(k0){
-    var org=k0.split('|')[0],k=k0.split('|')[1];
+    var org=k0.split('|')[0],k=k0.split('|')[1];if(k.indexOf('__none')===0)k='__none';
     if(org!==lastO){lastO=org;var ot=0,oc=0;keys.forEach(function(kk){if(kk.split('|')[0]===org)gs[kk].forEach(function(o){oc++;ot+=num(o.shippedQty)||num(o.qty)})});h+='<div class="bhd" style="margin-top:18px"><b>'+esc(org||t('gzNoOrigin'))+'</b><span class="btot">'+fmtN(ot)+esc(t('unit'))+' \u00b7 '+oc+esc(t('lines'))+'</span></div>'}
     var rows=gs[k0].slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return String(a.color||'')<String(b.color||'')?-1:1});
     var tot=0;rows.forEach(function(o){tot+=num(o.shippedQty)||num(o.qty)});
@@ -986,11 +987,11 @@ function renderStatic(){
   document.documentElement.lang=S.lang==='zh'?'zh':'ko';
   document.title=t('ttl');
   $('ttl').textContent=t('ttl');$('sub').textContent=t('sub')+' · '+t('roleHint');
-  $('tabList').textContent=t('tabList');$('tabArr').textContent=t('tabArr');$('tabBuy').textContent=t('tabBuy');
+  $('tabGz').textContent=t('tabGz');$('tabList').textContent=t('tabList');$('tabArr').textContent=t('tabArr');$('tabBuy').textContent=t('tabBuy');
   $('q').placeholder=t('search');$('addBtn').textContent=t('add');$('helpBtn').textContent=t('helpBtn');$('helpTitle').textContent=t('helpTitle');$('helpClose').textContent=t('helpClose');$('helpBody').innerHTML=HELP[S.lang]||HELP.ko;renderSelBar();
   $('roleKR').setAttribute('aria-pressed',S.role==='kr');$('roleCN').setAttribute('aria-pressed',S.role==='cn');$('roleMS').setAttribute('aria-pressed',S.role==='master');
   $('langKO').setAttribute('aria-pressed',S.lang==='ko');$('langZH').setAttribute('aria-pressed',S.lang==='zh');
-  $('tabList').setAttribute('aria-selected',S.tab==='list');$('tabArr').setAttribute('aria-selected',S.tab==='arr');$('tabBuy').setAttribute('aria-selected',S.tab==='buy');
+  $('tabGz').setAttribute('aria-selected',S.tab==='gz');$('tabList').setAttribute('aria-selected',S.tab==='list');$('tabArr').setAttribute('aria-selected',S.tab==='arr');$('tabBuy').setAttribute('aria-selected',S.tab==='buy');
   $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';
   $('connTxt').textContent=t('conn_'+S.conn);$('conn').setAttribute('data-s',S.conn==='slow'?'wait':S.conn);
   $('addBtn').disabled=!S.authed;
@@ -1196,7 +1197,7 @@ document.addEventListener('click',function(e){
   if(el.dataset&&el.dataset.add!==undefined){if(!S.authed)return;S.addStyle=el.dataset.style||'';$('ndForm').reset();$('ndStat').value='ordered';$('ndBrand').value=el.dataset.brand||'lovlov';$('ndName').value=el.dataset.add;$('newDlg').showModal();$('ndColor').focus();return}
   if(el.dataset&&el.dataset.bm){S.buyMode=el.dataset.bm;renderBuy();return}
   if(el.dataset&&el.dataset.gz){S.tab='gz';location.hash='gz';renderAll();return}
-  if(el.dataset&&el.dataset.b){S.brand=el.dataset.b;lsSet('lvBrand',S.brand);if(S.tab==='gz'){S.tab='list';location.hash='list'}renderAll();return}
+  if(el.dataset&&el.dataset.b){S.brand=el.dataset.b;lsSet('lvBrand',S.brand);renderAll();return}
   if(el.dataset&&el.dataset.f){S.filter=el.dataset.f;if(S.tab!=='list'){S.tab='list';location.hash='list'}renderAll();return}
   if(el.dataset&&el.dataset.shadd!==undefined){var rr=$('shipRows');if(rr){var dv=document.createElement('div');dv.innerHTML=shipRowHTML({},'');rr.appendChild(dv.firstChild);var fi=rr.lastChild.querySelector('input');if(fi)fi.focus()}return}
   if(el.dataset&&el.dataset.shdel!==undefined){var sr=el.closest('.shrow');if(sr){sr.remove();shipSave()}return}
@@ -1209,6 +1210,7 @@ document.addEventListener('click',function(e){
     case 'roleCN':S.role='cn';lsSet('lvRole','cn');if(!lsGet('lvLangSet')){S.lang='zh'}renderAll();if(S.openId)reopen();break;
     case 'langKO':S.lang='ko';lsSet('lvLang','ko');lsSet('lvLangSet','1');renderAll();if(S.openId)reopen();break;
     case 'langZH':S.lang='zh';lsSet('lvLang','zh');lsSet('lvLangSet','1');renderAll();if(S.openId)reopen();break;
+    case 'tabGz':S.tab='gz';location.hash='gz';renderAll();break;
     case 'tabList':S.tab='list';location.hash='list';renderAll();break;
     case 'tabArr':S.tab='arr';location.hash='arrivals';renderAll();break;
     case 'tabBuy':S.tab='buy';location.hash='buy';renderAll();break;
@@ -1266,7 +1268,7 @@ $('ndForm').addEventListener('submit',function(e){
   $('newDlg').close();
   var id=newId();S.orders.push(Object.assign({id:id},doc));renderAll();openDrawer(id);pending++;done(rpc('save_order',{p:pass,oid:id,patch:doc}));
 });
-function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':'list'))}
+function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#list'?'list':'gz'))}
 window.addEventListener('hashchange',function(){S.tab=tabFromHash();renderAll()});
 
 /* boot */
