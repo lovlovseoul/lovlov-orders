@@ -837,7 +837,7 @@ function gzStage(rows,k,gi){
   var st=[['gs1','',' '],['gs2','shipDate',k==='__none'?'':k],['gs3','gzArr',wh?(first('gzArr')||'\u2713'):''],['gs4','portDate',kr?(first('portDate')||'\u2713'):'']];
   var cur=0;st.forEach(function(x,i){if(x[2]&&x[2]!==' ')cur=i});
   var canW=S.canWrite;
-  return '<div class="gzst">'+st.map(function(x,i){var on=i<=cur,act=canW&&(x[1]==='gzArr'||x[1]==='portDate')&&true;
+  return '<div class="gzst">'+st.map(function(x,i){var on=i<=cur,act=canW&&!!x[1]&&true;
     var lbl=t(x[0])+(i===2&&org?' \u00b7 '+org:'');
     var val=i===0?'\u2713':(x[2]?(x[2]==='\u2713'?x[2]:fmtD(x[2])):(act?(S.lang==='zh'?'点击选择日期':'눌러서 날짜 선택'):'\u2014'));
     return '<'+(act?'button type="button" data-gzst="'+x[1]+'" data-gzg="'+gi+'"':'span')+' class="gzchip'+(on?' on':'')+(i===cur?' cur':'')+'"><span>'+esc(lbl)+'</span><b class="mono">'+esc(val)+'</b></'+(act?'button':'span')+'>'}).join('<i class="gzar">\u203a</i>')+'</div>'}
@@ -968,7 +968,7 @@ function aiApply(){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-gzst]');if(!b||!S.canWrite)return;
-  var rows=(window.__gzG||[])[Number(b.getAttribute('data-gzg'))],k=b.getAttribute('data-gzst');if(!rows)return;
+  var gg=b.getAttribute('data-gzg'),rows=gg==='D'?window.__gzD:(window.__gzG||[])[Number(gg)],k=b.getAttribute('data-gzst');if(!rows)return;
   var d=new Date(),ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   var cur='';rows.forEach(function(o){if(!cur&&o[k])cur=o[k]});
   var inp=document.createElement('input');inp.type='date';inp.value=cur||ds;
@@ -977,7 +977,7 @@ document.addEventListener('click',function(e){
   var done=false;function fin(){if(inp.parentNode)inp.parentNode.removeChild(inp)}
   inp.addEventListener('change',function(){
     if(done||!inp.value){fin();return}done=true;var v=inp.value;
-    rows.forEach(function(o){var p={};p[k]=v;if(k==='gzArr'){if(o.status!=='received')p.status='warehouse'}else{p.status='received';if(!o.eta||o.eta===o.portDate)p.eta=v}save(o.id,p)});
+    rows.forEach(function(o){var p={};p[k]=v;if(k==='shipDate'){if(o.status==='ordered')p.status='shipped'}else if(k==='gzArr'){if(o.status!=='received')p.status='warehouse'}else{p.status='received';if(!o.eta||o.eta===o.portDate)p.eta=v}save(o.id,p)});
     toast((S.lang==='zh'?'已记录 ':'기록했어요 ')+fmtD(v));fin()});
   inp.addEventListener('blur',function(){setTimeout(fin,300)});
   inp.focus();try{inp.showPicker()}catch(x){inp.click()}
@@ -1049,7 +1049,7 @@ function openDrawer(id){
   $('layer').innerHTML='<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">'+
    '<div class="dhead"><div style="min-width:0"><h2 id="dTitle"></h2><p id="dSub"></p></div><button type="button" class="x" id="dClose" aria-label="'+esc(t('close'))+'">×</button></div>'+
    '<div class="dbody" id="dBody">'+'<div class="photo" id="photo"></div>'+
-   '<div class="stat"><label class="mono" style="font-size:12px;color:var(--fg2)" for="f_status">'+esc(t('status'))+'</label><select id="f_status" data-k="status"'+(S.canWrite?'':' disabled')+'>'+statusOpts+'</select><div class="steps" id="steps"></div><p class="nxt" id="nxt"></p></div>'+
+   '<div class="stat"><label class="mono" style="font-size:12px;color:var(--fg2)" for="f_status">'+esc(t('status'))+'</label><select id="f_status" data-k="status"'+(S.canWrite?'':' disabled')+'>'+statusOpts+'</select><div class="steps" id="steps" hidden></div><div id="dStage"></div><p class="nxt" id="nxt"></p></div>'+
    '<div class="blk"><h3>'+esc(t('common'))+'</h3><div class="grid2">'+fieldHTML(['name','text'],o,'both')+fieldHTML(['brand','brand'],o,'both')+'</div></div>'+
    '<div class="blk" id="blkKR"><h3>'+esc(t('blkKR'))+' <span>KR</span></h3><p class="blkhint">'+esc(t('blkKRh'))+'</p><div class="grid2">'+KR_FIELDS.map(function(f){return fieldHTML(f,o,'kr')}).join('')+'</div></div>'+
    '<div class="blk" id="blkCN"><h3>'+esc(t('blkCN'))+' <span>CN</span></h3><p class="blkhint">'+esc(t('blkCNh'))+'</p><div class="grid2">'+CN_FIELDS.map(function(f){return fieldHTML(f,o,'cn')}).join('')+'</div></div>'+
@@ -1076,7 +1076,7 @@ function syncDrawer(first){
   }
   var cur=STATUS.indexOf(o.status)>=0?o.status:'ordered',idx=OPEN.concat(['received']).indexOf(cur);
   $('steps').style.setProperty('--c','var(--s-'+cur+')');var nx=$('nxt');if(nx)nx.textContent=t('nxt_'+cur)||'';
-  $('steps').innerHTML=OPEN.concat(['received']).map(function(s,j){return '<i class="'+(idx>=0&&j<=idx?'on':'')+'"></i>'}).join('');
+  window.__gzD=[o];var ds0=$('dStage');if(ds0)ds0.innerHTML=gzStage([o],o.shipDate||'__none','D');
   $('blkKR').classList.toggle('locked',S.role!=='kr'&&S.role!=='master');$('blkCN').classList.toggle('locked',S.role!=='cn'&&S.role!=='master');
   $('dEdit').textContent=o.updatedAt?t('lastEdit')+' '+fmtT(o.updatedAt)+(o.updatedSide?' · '+(o.updatedSide==='cn'?t('byCN'):t('byKR')):'')+(o.updatedName?' ('+o.updatedName+')':''):'';
   renderPhoto(o);
