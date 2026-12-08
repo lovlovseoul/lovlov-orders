@@ -250,6 +250,19 @@ body{font-size:16px;line-height:1.6}
 .drawer input,.drawer select,.drawer textarea{font-size:16px}
   .brandbar{flex-wrap:wrap}
 @media (max-width:640px){.bar .inner{gap:8px 12px}.todo{grid-template-columns:repeat(2,1fr)}.tools{gap:8px}.search{max-width:none;flex:1 1 100%}}
+.aiSteps{margin:6px 0 8px;padding-left:22px;font-size:15px}.aiRow{padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.aiRow.bad{border-color:var(--late)}.aiRow ul{margin:4px 0 2px;padding-left:18px}.aiRow li span{color:var(--fg2)}.aiRow small{display:block;color:var(--fg2)}#aiOut{max-height:38vh;overflow:auto}
+.shhint{margin:0 0 8px;font-size:14px;color:var(--fg2)}
+.shwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.sheet{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+table.sheet th,table.sheet td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;vertical-align:middle}
+table.sheet thead th{position:sticky;top:0;z-index:3;background:var(--surface2);padding:8px 10px;font-size:13px;white-space:nowrap}
+table.sheet th.shs{position:sticky;left:0;z-index:2;background:var(--surface);min-width:200px;max-width:260px;padding:6px 10px;font-weight:500}
+table.sheet thead th.shs{z-index:4;background:var(--surface2)}
+table.sheet em{font-style:normal;font-size:10px;padding:0 4px;border-radius:3px;background:var(--surface);color:var(--fg2)}
+table.sheet input,table.sheet select{width:100%;border:0;border-radius:0;background:transparent;padding:8px 10px;font-size:14px;min-height:40px}
+table.sheet input:focus,table.sheet select:focus{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+table.sheet input:disabled,table.sheet select:disabled{color:var(--fg2);opacity:1}
+.shopen{border:0;background:transparent;text-align:left;padding:0;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -288,8 +301,10 @@ body{font-size:16px;line-height:1.6}
       <button type="button" role="tab" id="tabList" aria-selected="true"></button>
       <button type="button" role="tab" id="tabArr" aria-selected="false"></button>
       <button type="button" role="tab" id="tabBuy" aria-selected="false"></button>
+      <button type="button" role="tab" id="tabSheet" aria-selected="false">시트로 보기</button>
     </div>
     <input class="search" id="q" type="search" autocomplete="off">
+    <button type="button" class="btn" id="aiBtn">Claude로 입력</button>
     <button type="button" class="btn" id="selBtn"></button>
     <button type="button" class="btn primary" id="addBtn"></button>
   </div>
@@ -297,7 +312,8 @@ body{font-size:16px;line-height:1.6}
   <section id="viewList"></section>
   <section id="viewArr" hidden></section>
   <section id="viewBuy" hidden></section>
-  <section id="viewGz" hidden></section></div>
+  <section id="viewGz" hidden></section>
+  <section id="viewSheet" hidden></section></div>
 </div></main>
 
 <div id="layer"></div>
@@ -321,6 +337,13 @@ body{font-size:16px;line-height:1.6}
   </form>
 </dialog>
 <div class="selbar" id="selBar" hidden><span id="selCnt"></span><select id="selStat"></select><button type="button" class="btn primary" id="selApply"></button><button type="button" class="btn" id="selEdit"></button><button type="button" class="btn" id="selDel"></button><button type="button" class="btn" id="selAll"></button><button type="button" class="btn" id="selCancel"></button></div>
+<dialog id="aiDlg" style="max-width:min(720px,94vw)"><h2 id="aiTitle"></h2>
+<ol class="aiSteps"><li id="ai1"></li><li id="ai2"></li><li id="ai3"></li></ol>
+<div class="actions" style="justify-content:flex-start;margin:6px 0"><button type="button" class="btn primary" id="aiCopy"></button></div>
+<textarea id="aiIn" rows="6" style="width:100%;font-family:var(--font-mono);font-size:13px" spellcheck="false"></textarea>
+<div class="actions" style="justify-content:flex-start;margin:8px 0"><button type="button" class="btn" id="aiPreview"></button></div>
+<div id="aiOut"></div>
+<div class="actions"><button type="button" class="btn" id="aiClose"></button><button type="button" class="btn primary" id="aiApply" disabled></button></div></dialog>
 <dialog id="bulkDlg"><h2 id="bkTitle"></h2><p id="bkHint" style="margin:0 0 10px;font-size:13px;color:var(--fg2)"></p><div class="grid2" id="bkForm"></div><div class="actions"><button type="button" class="btn" id="bkCancel"></button><button type="button" class="btn primary" id="bkApply"></button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
@@ -732,7 +755,7 @@ function bulkDelete(){
 function selIds(){return Object.keys(S.sel).filter(function(k){return S.sel[k]&&byId(k)})}
 function renderSelBar(){
   var b=$('selBar');if(!b)return;
-  $('selBtn').textContent=S.selMode?t('selDone'):t('selMode');$('selBtn').hidden=!canBulk();
+  $('selBtn').textContent=S.selMode?t('selDone'):t('selMode');$('selBtn').hidden=!canBulk();$('aiBtn').hidden=!canBulk();
   if(!(S.selMode||selIds().length)||!canBulk()||S.tab!=='list'){b.hidden=true;return}
   var n=selIds().length;b.hidden=false;
   $('selCnt').textContent=t('selN').replace('{n}',n);
@@ -850,6 +873,112 @@ function renderEasy(){
   }catch(e){}
 }
 var _renderAll0=renderAll;renderAll=function(){_renderAll0.apply(this,arguments);renderEasy()};
+var AI_F={status:'s',qty:'n',color:'t',size:'t',round:'t',orderDate:'d',payment:'t',purchaser:'t',manager:'t',receivedQty:'n',defectQty:'n',noteKo:'t',noteZh:'t',origin:'t',labelSwap:'t',cnWh:'d',shipDate:'d',gzArr:'d',boatDate:'d',portDate:'d',eta:'d',etaConf:'t',shippedQty:'n',tracking:'t',shipments:'a'};
+var aiPlan=[];
+function L(ko,zh){return S.lang==='zh'?zh:ko}
+function aiPrompt(){
+  var rows=S.orders.filter(function(o){return o.status!=='received'}).map(function(o){return [o.id,t('b_'+brandOf(o)),nameOf(o),colorOf(o),sizeOf(o),(o.round||'')+'차',num(o.qty),o.status,o.eta||''].join(' | ')}).join('\n');
+  return '너는 주문 대시보드 입력을 도와주는 도우미야. 아래 [주문 목록]을 보고, 내가 붙여넣는 메시지(출고·입고·운송장 소식)에서 어떤 주문이 어떻게 바뀌는지 찾아서 JSON 배열로만 답해줘. 설명 없이 JSON만.\n\n'+
+  '형식: [{"id":"주문id","patch":{"status":"shipped","shipDate":"2026-12-07"},"why":"짧은 이유"}]\n\n'+
+  '규칙:\n- id는 [주문 목록]에 있는 것만 써. 확실하지 않으면 추측하지 말고 id를 "?"로 두고 why에 이유를 적어.\n- 바꿀 칸만 patch에 넣어.\n- 칸 이름: status(상태), qty(주문수량), receivedQty(도착수량), defectQty(불량수량), shippedQty(출고수량), orderDate, shipDate(공장출고일), gzArr(광저우 도착일), boatDate(선적일), portDate(한국 입항일), eta(한국 도착 예정일), origin(출고지: 빅딜리버리 또는 광저우), tracking, shipments, noteKo(메모), color, size, round, payment, purchaser, manager.\n- status 값: draft(주문 준비), ordered(주문 완료), producing(만드는 중), ready(만들기 끝), shipped(배송 중), received(도착 완료), hold(잠시 멈춤).\n- 날짜는 YYYY-MM-DD, 수량은 숫자만.\n- 운송장은 shipments에 새로 생긴 것만 넣어: "shipments":[{"no":"운송장번호","qty":100,"date":"2026-12-07"}]\n- 오늘은 '+new Date().toISOString().slice(0,10)+'이야.\n\n[주문 목록] (id | 브랜드 | 상품 | 색상 | 사이즈 | 차수 | 주문수량 | 상태 | 도착예정)\n'+rows+'\n\n[메시지]\n(여기에 소식을 붙여넣으세요)';
+}
+function aiOpen(){
+  if(!canBulk())return;
+  $('aiTitle').textContent=L('Claude로 입력하기','用 Claude 录入');
+  $('ai1').textContent=L('아래 \"안내문 복사\"를 누르고, 내 Claude에게 붙여넣은 다음 그 밑에 출고·입고 소식을 붙여넣어요.','点击下方“复制说明”，粘贴给你的 Claude，并在后面附上发货/入库消息。');
+  $('ai2').textContent=L('Claude가 돌려준 JSON 답변을 아래 칸에 붙여넣고 \"미리보기\"를 눌러요.','把 Claude 返回的 JSON 粘贴到下方，点击“预览”。');
+  $('ai3').textContent=L('바뀌는 내용을 확인하고 \"적용\"을 누르면 저장돼요.','确认修改内容后点击“应用”即可保存。');
+  $('aiCopy').textContent=L('안내문 복사','复制说明');$('aiPreview').textContent=L('미리보기','预览');
+  $('aiClose').textContent=L('닫기','关闭');$('aiApply').textContent=L('적용','应用');
+  $('aiIn').value='';$('aiIn').placeholder=L('여기에 Claude의 JSON 답변을 붙여넣어요','在此粘贴 Claude 的 JSON 回复');
+  $('aiOut').innerHTML='';$('aiApply').disabled=true;aiPlan=[];
+  $('aiDlg').showModal();
+}
+function aiCopy(){
+  var txt=aiPrompt();
+  function ok(){toast(L('복사했어요','已复制'))}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,function(){aiFallback(txt)})}else aiFallback(txt);
+}
+function aiFallback(txt){var ta=$('aiIn');ta.value=txt;ta.select();try{document.execCommand('copy');toast(L('복사했어요','已复制'))}catch(e){}}
+function aiPreview(){
+  var raw=$('aiIn').value,out=$('aiOut');aiPlan=[];$('aiApply').disabled=true;
+  var a=raw.indexOf('['),b=raw.lastIndexOf(']'),arr=null;
+  if(a>=0&&b>a){try{arr=JSON.parse(raw.slice(a,b+1))}catch(e){}}
+  if(!Array.isArray(arr)){out.innerHTML='<p class="late">'+esc(L('JSON을 읽지 못했어요. Claude의 답변을 통째로 다시 붙여넣어 보세요.','无法读取 JSON，请重新粘贴 Claude 的完整回复。'))+'</p>';return}
+  var h='',okN=0;
+  arr.forEach(function(it){
+    var o=it&&byId(it.id),why=it&&it.why?String(it.why):'';
+    if(!o){h+='<div class="aiRow bad"><b>'+esc(L('건너뜀','已跳过'))+'</b> '+esc(String(it&&it.id||'?'))+' <small>'+esc(why||L('목록에 없는 주문이에요.','订单不在列表中。'))+'</small></div>';return}
+    var patch={},ch=[],bad=[];
+    var pt=it.patch&&typeof it.patch==='object'?it.patch:{};
+    Object.keys(pt).forEach(function(k){
+      var ty=AI_F[k],v=pt[k];
+      if(!ty){bad.push(k);return}
+      if(ty==='s'){if(STATUS.indexOf(v)<0){bad.push(k);return}}
+      else if(ty==='n'){v=Number(v);if(isNaN(v)||v<0){bad.push(k);return}}
+      else if(ty==='d'){v=String(v);if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){bad.push(k);return}}
+      else if(ty==='a'){
+        if(!Array.isArray(v)){bad.push(k);return}
+        var cur=shipsOf(o).slice(),add=[];
+        v.forEach(function(x){if(x&&x.no){var no=String(x.no).trim(),ex=cur.some(function(c){return String(c.no).toUpperCase()===no.toUpperCase()});if(!ex)add.push({no:no,qty:num(x.qty),date:x.date?String(x.date):''})}});
+        if(!add.length)return;
+        v=cur.concat(add);patch.tracking=shipJoin(v);
+      }else v=String(v);
+      patch[k]=v;
+    });
+    var keys=Object.keys(patch);
+    if(!keys.length){h+='<div class="aiRow bad"><b>'+esc(L('건너뜀','已跳过'))+'</b> '+esc(nameOf(o))+' <small>'+esc(L('바꿀 내용이 없어요.','没有可修改的内容。'))+'</small></div>';return}
+    keys.forEach(function(k){
+      if(k==='tracking'&&patch.shipments)return;
+      var oldv=k==='shipments'?shipsOf(o).length+L('건','条'):(o[k]==null||o[k]===''?'—':(k==='status'?t('st_'+o[k]):o[k])),nv=k==='shipments'?patch.shipments.length+L('건','条'):(k==='status'?t('st_'+patch[k]):patch[k]);
+      ch.push('<li><span>'+esc(k==='status'?t('status'):(k==='shipments'?t('f_tracking'):t('f_'+k)))+'</span> '+esc(String(oldv))+' → <b>'+esc(String(nv))+'</b></li>');
+    });
+    okN++;aiPlan.push({id:o.id,patch:patch});
+    h+='<div class="aiRow"><b>'+esc(nameOf(o))+'</b> <small>'+esc([colorOf(o),(o.round||'')+'차'].filter(Boolean).join(' · '))+'</small><ul>'+ch.join('')+'</ul>'+(bad.length?'<small class="late">'+esc(L('무시한 칸','已忽略'))+': '+esc(bad.join(', '))+'</small>':'')+(why?'<small>'+esc(why)+'</small>':'')+'</div>';
+  });
+  out.innerHTML=h||'<p>'+esc(L('바뀌는 내용이 없어요.','没有修改内容。'))+'</p>';
+  $('aiApply').disabled=!okN;
+  if(okN)$('aiApply').textContent=L('적용','应用')+' ('+okN+L('건',' 条')+')';
+}
+function aiApply(){
+  var n=aiPlan.length;if(!n||!canBulk())return;
+  aiPlan.forEach(function(x){save(x.id,x.patch)});
+  aiPlan=[];$('aiDlg').close();toast(L('저장했어요','已保存')+' ('+n+')');
+}
+/* sheet view: edit cells directly, like a spreadsheet */
+var SH_COLS=[['status','sel','both',112],['qty','number','kr',78],['color','text','kr',110],['size','text','kr',80],['round','text','kr',56],['receivedQty','number','kr',84],['origin','sel','cn',104],['shipDate','date','cn',138],['boatDate','date','cn',138],['eta','date','cn',138],['shippedQty','number','cn',84],['tracking','text','cn',190],['noteKo','text','kr',200]];
+function shEditable(side){return S.canWrite&&(S.role==='master'||side==='both'||S.role===side)}
+function shCell(o,c){
+  var k=c[0],ty=c[1],dis=shEditable(c[2])?'':' disabled',v=o[k]==null?'':o[k],w=c[3];
+  var st='style="min-width:'+w+'px"';
+  if(k==='status'){var cur=STATUS.indexOf(o.status)>=0?o.status:'draft';return '<td><select data-sh-id="'+esc(o.id)+'" data-sh-k="status" '+st+dis+'>'+STATUS.map(function(x){return '<option value="'+x+'"'+(cur===x?' selected':'')+'>'+esc(t('st_'+x))+'</option>'}).join('')+'</select></td>'}
+  if(k==='origin')return '<td><select data-sh-id="'+esc(o.id)+'" data-sh-k="origin" '+st+dis+'>'+ORIGINS.map(function(x){return '<option value="'+x+'"'+((o.origin||'')===x?' selected':'')+'>'+esc(x||'—')+'</option>'}).join('')+'</select></td>';
+  return '<td><input data-sh-id="'+esc(o.id)+'" data-sh-k="'+k+'" type="'+ty+'" '+(ty==='number'?'min="0" inputmode="numeric" ':'')+st+' value="'+esc(v)+'"'+dis+'></td>';
+}
+function renderSheet(){
+  var box=$('viewSheet');if(!box||S.tab!=='sheet')return;
+  var ae=document.activeElement;if(ae&&box.contains(ae)&&/INPUT|SELECT/.test(ae.tagName))return;
+  var rows=S.orders.filter(matches).slice().sort(function(a,b){var an=nameOf(a),bn=nameOf(b);if(an!==bn)return an<bn?-1:1;return rowCmp(a,b)});
+  var head='<tr><th class="shs">'+esc(t('hProd2'))+'</th>'+SH_COLS.map(function(c){return '<th>'+esc(c[0]==='status'?t('status'):t('f_'+c[0]))+(c[2]==='cn'?' <em>CN</em>':'')+'</th>'}).join('')+'</tr>';
+  var body=rows.map(function(o){
+    return '<tr data-sh-row="'+esc(o.id)+'"><th class="shs"><button type="button" class="shopen" data-id="'+esc(o.id)+'"><b>'+(S.brand==='all'?'<span class="btag '+brandOf(o)+'">'+esc(t('b_'+brandOf(o)))+'</span>':'')+esc(nameOf(o))+'</b></button></th>'+SH_COLS.map(function(c){return shCell(o,c)}).join('')+'</tr>';
+  }).join('');
+  box.innerHTML='<p class="shhint">'+esc(S.lang==='zh'?'直接点击单元格修改，会自动保存，其他人的修改约8秒内显示。回车键移到下一行。':'칸을 눌러 바로 고치세요. 자동으로 저장되고, 다른 사람이 고친 내용은 8초쯤 뒤에 보여요. Enter를 누르면 아래 칸으로 이동해요.')+'</p><div class="shwrap"><table class="sheet"><thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="'+(SH_COLS.length+1)+'" class="empty">'+esc(t('emptyFilter'))+'</td></tr>')+'</tbody></table></div>';
+}
+function shCommit(el){
+  var id=el.getAttribute('data-sh-id'),k=el.getAttribute('data-sh-k'),o=byId(id);if(!o||!k)return;
+  var v=el.value,col=null;SH_COLS.forEach(function(c){if(c[0]===k)col=c});
+  if(col&&col[1]==='number'){if(v==='')v=0;v=Number(v);if(isNaN(v)||v<0){el.value=o[k]==null?'':o[k];return}}
+  var old=o[k]==null?'':o[k];if(String(old)===String(v))return;
+  var patch={};patch[k]=v;save(id,patch);
+}
+document.addEventListener('change',function(e){var el=e.target;if(el&&el.getAttribute&&el.getAttribute('data-sh-k'))shCommit(el)});
+document.addEventListener('keydown',function(e){
+  var el=e.target;if(!el||!el.getAttribute||!el.getAttribute('data-sh-k')||e.key!=='Enter')return;
+  e.preventDefault();var k=el.getAttribute('data-sh-k'),tr=el.closest('tr');if(el.tagName==='INPUT')shCommit(el);
+  var nx=tr&&tr.nextElementSibling,t2=nx&&nx.querySelector('[data-sh-k="'+k+'"]:not([disabled])');if(t2){t2.focus();if(t2.select)t2.select()}else el.blur();
+});
+document.addEventListener('focusout',function(e){var b=$('viewSheet');if(b&&b.contains(e.target)&&S.tab==='sheet')setTimeout(function(){var ae=document.activeElement;if(!(ae&&b.contains(ae)))renderSheet()},120)});
 function renderStatic(){
   document.documentElement.lang=S.lang==='zh'?'zh':'ko';
   document.title=t('ttl');
@@ -859,7 +988,7 @@ function renderStatic(){
   $('roleKR').setAttribute('aria-pressed',S.role==='kr');$('roleCN').setAttribute('aria-pressed',S.role==='cn');$('roleMS').setAttribute('aria-pressed',S.role==='master');
   $('langKO').setAttribute('aria-pressed',S.lang==='ko');$('langZH').setAttribute('aria-pressed',S.lang==='zh');
   $('tabList').setAttribute('aria-selected',S.tab==='list');$('tabArr').setAttribute('aria-selected',S.tab==='arr');$('tabBuy').setAttribute('aria-selected',S.tab==='buy');
-  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';
+  $('viewList').hidden=S.tab!=='list';$('viewArr').hidden=S.tab!=='arr';$('viewBuy').hidden=S.tab!=='buy';$('viewGz').hidden=S.tab!=='gz';$('viewSheet').hidden=S.tab!=='sheet';$('tabSheet').setAttribute('aria-selected',S.tab==='sheet');$('tabSheet').textContent=S.lang==='zh'?'表格视图':'시트로 보기';
   $('connTxt').textContent=t('conn_'+S.conn);$('conn').setAttribute('data-s',S.conn==='slow'?'wait':S.conn);
   $('addBtn').disabled=!S.authed;
   var b=$('banner');
@@ -873,7 +1002,7 @@ function renderStatic(){
   $('ndStat').innerHTML=STATUS.map(function(s){return '<option value="'+s+'">'+esc(t('st_'+s))+'</option>'}).join('');$('ndStat').value=cur;
 }
 function renderAll(){
-  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();renderGz();
+  renderStatic();renderBrand();renderStrip();renderList();renderArr();renderBuy();renderGz();renderSheet();
   if(S.openId)syncDrawer();
 }
 
@@ -1079,7 +1208,13 @@ document.addEventListener('click',function(e){
     case 'langZH':S.lang='zh';lsSet('lvLang','zh');lsSet('lvLangSet','1');renderAll();if(S.openId)reopen();break;
     case 'tabList':S.tab='list';location.hash='list';renderAll();break;
     case 'tabArr':S.tab='arr';location.hash='arrivals';renderAll();break;
+    case 'tabSheet':S.tab='sheet';location.hash='sheet';renderAll();break;
     case 'tabBuy':S.tab='buy';location.hash='buy';renderAll();break;
+    case 'aiBtn':aiOpen();break;
+    case 'aiCopy':aiCopy();break;
+    case 'aiPreview':aiPreview();break;
+    case 'aiApply':aiApply();break;
+    case 'aiClose':$('aiDlg').close();break;
     case 'selBtn':S.selMode=!S.selMode;if(!S.selMode)selClear();renderList();break;
     case 'selApply':selApplyNow();break;
     case 'selEdit':openBulk();break;
@@ -1129,7 +1264,7 @@ $('ndForm').addEventListener('submit',function(e){
   $('newDlg').close();
   var id=newId();S.orders.push(Object.assign({id:id},doc));renderAll();openDrawer(id);pending++;done(rpc('save_order',{p:pass,oid:id,patch:doc}));
 });
-function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':'list'))}
+function tabFromHash(){return location.hash==='#arrivals'?'arr':(location.hash==='#buy'?'buy':(location.hash==='#gz'?'gz':(location.hash==='#sheet'?'sheet':'list')))}
 window.addEventListener('hashchange',function(){S.tab=tabFromHash();renderAll()});
 
 /* boot */
