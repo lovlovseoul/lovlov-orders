@@ -402,7 +402,7 @@ function sortKey(x){return firstOf(x.g,'eta')||firstOf(x.g,'shipDate')||'9999'}
 function render(){
   if(!AUTH){
     $('over').innerHTML='';
-    $('app').innerHTML='<form class="box login" id="lg"><h1>중국사입 현황 (V3 테스트)</h1><input id="lgN" placeholder="이름" autocomplete="name" value="'+esc(lsGet('lvName')||'')+'"><input id="lgP" type="password" placeholder="비밀번호" autocomplete="current-password" required>'+(LOGERR?'<div class="warn">'+esc(LOGERR)+'</div>':'')+'<button class="b dark" type="submit">들어가기</button></form>';
+    $('app').innerHTML='<form class="box login" id="lg"><div class="seg" role="group" aria-label="language" style="align-self:flex-end"><button type="button" data-lang="ko" aria-pressed="'+(LANG==='ko')+'">한국어</button><button type="button" data-lang="zh" aria-pressed="'+(LANG==='zh')+'">中文</button></div><h1>중국사입 현황 (V3 테스트)</h1><input id="lgN" placeholder="이름" autocomplete="name" value="'+esc(lsGet('lvName')||'')+'"><input id="lgP" type="password" placeholder="비밀번호" autocomplete="current-password" required>'+(LOGERR?'<div class="warn">'+esc(LOGERR)+'</div>':'')+'<button class="b dark" type="submit">들어가기</button></form>';
     return;
   }
   const all=groups(base()),go=all.filter(x=>x.st==='go').sort((a,b)=>sortKey(a).localeCompare(sortKey(b))),wt=all.filter(x=>x.st==='wait'),dn=all.filter(x=>x.st==='done'),chk=all.filter(x=>x.chk);
