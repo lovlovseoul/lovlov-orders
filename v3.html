@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>중국사입 현황 (V3 테스트)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#F5F5F7;--card:#fff;--btn:#F1F1F3;--sel:#E5E5E8;--line:#DEDEE2;--selLine:#A1A1AA;--ink:#18181B;--sub:#71717A;--dim:#A1A1AA;--sh:0 1px 3px rgba(0,0,0,.06);--go:#2563EB;--bad:#DC2626;--badBg:#FEF2F2;--ok:#15803D;--okBg:#ECFDF3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 2px 6px}
+.top h1{margin:0;font-size:22px}
+.top .tst{font-size:11.5px;font-weight:700;background:#FEF3C7;color:#92400E;border-radius:6px;padding:0 7px;line-height:20px}
+.tabs{margin-left:auto;display:inline-flex;gap:3px;background:var(--sel);border-radius:11px;padding:3px}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:0 16px;min-height:38px;color:#52525B;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.tabs b{font-weight:500;color:var(--sub);margin-left:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--btn);border-radius:10px;padding:0 14px;min-height:40px;box-shadow:var(--sh);font-weight:500;white-space:nowrap}
+.b:hover{background:var(--sel)}
+.b.dark{background:#18181B;border-color:#18181B;color:#fff}
+.b:disabled{color:var(--dim);box-shadow:none;cursor:not-allowed;background:var(--btn)}
+.b.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:5px;line-height:18px;white-space:nowrap}
+.tV{background:#FBF1F4;color:#A8577A;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:13px;letter-spacing:.02em;padding:0 7px}
+.tL{background:#fff;color:#18181B;border:1px solid #18181B;letter-spacing:.08em}
+.tO{background:#EEF2FF;color:#3730A3}
+.tG{background:#F1F1F3;color:#52525B}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#18181B;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;font-size:14px;display:flex;gap:12px;align-items:center}
+.toast button{border:0;background:none;color:#93C5FD;font-weight:500;padding:0}
+.in{padding:12px}
+.in textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:92px;resize:vertical;font-size:16px;background:#FCFCFD}
+.in .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.in details{font-size:14px;color:var(--sub)}
+.in summary{cursor:pointer;padding:6px 4px;list-style:none;display:inline-flex;align-items:center;gap:4px}
+.in summary::after{content:"⌄";font-size:14px}
+.in pre{white-space:pre-wrap;margin:6px 0 8px;background:var(--page);border-radius:10px;padding:10px 12px;font:13px/1.7 'Noto Sans KR',sans-serif;color:var(--ink)}
+.ana{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.sum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);align-items:baseline}
+.sum b{font-size:18px;color:var(--ink)}
+.it{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.it.err{border-color:var(--bad);background:var(--badBg)}
+.it .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.it .h small{color:var(--sub)}
+.it select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);min-height:34px;font-size:14px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 4px 3px 10px;font-size:13.5px}
+.chip select{min-height:28px;padding:2px 6px;font-size:13px;background:var(--btn)}
+.chip .r{padding:0 6px;color:var(--sub)}
+.ov{color:var(--bad);font-weight:500;font-size:12.5px;padding-right:6px}
+.lf{color:#B45309;font-size:12.5px;padding-right:6px}
+.boxp{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-left:auto}
+.boxp button{border:0;background:var(--btn);padding:0 10px;min-height:32px;font-size:13px;color:#52525B}
+.boxp button[aria-pressed=true]{background:#18181B;color:#fff}
+.warn{border:1px solid var(--bad);background:var(--badBg);color:var(--bad);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:500}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .dark{margin-left:auto}
+.find{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--btn);border-radius:12px;padding:0 14px;min-height:46px}
+.find input{border:0;outline:0;background:transparent;width:100%;font-size:16px}
+.find button{border:0;background:none;color:var(--sub);font-size:18px}
+.flt{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:3px;background:var(--sel);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:0 12px;min-height:34px;color:#52525B;font-weight:500;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.seg b{font-weight:500;color:var(--sub);margin-left:4px;font-size:12.5px}
+.chk{display:flex;flex-direction:column}
+.chk>button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:14px 16px;text-align:left;font-weight:700;font-size:16px;min-height:52px}
+.chk>button .n{margin-left:auto;font-weight:500;color:var(--sub)}
+.chk.on{border-color:#F3B4B4;background:var(--badBg)}
+.chk.on>button,.chk.on>button .n{color:var(--bad)}
+.list>.lh{display:flex;align-items:baseline;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.list>.lh b{font-size:16px}
+.list>.lh span{margin-left:auto;color:var(--sub);font-size:14px}
+.r1{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid #EEEEF0;background:none;padding:12px 16px;text-align:left}
+.r1:hover{background:#FAFAFB}
+.r1.bad{background:var(--badBg)}
+.ph{flex:none;width:44px;height:52px;border-radius:9px;background:#E7E7EA;color:#52525B;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.mid{flex:1;display:flex;flex-direction:column;gap:1px}
+.mid .rd{font-size:12.5px;color:var(--sub);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mid b{font-size:15.5px}
+.mid .q{font-size:13.5px;color:#3F3F46}
+.mid .q em{font-style:normal;color:var(--bad);font-weight:500}
+.mid .q i{font-style:normal;color:#B45309}
+.rt{flex:none;text-align:right;display:flex;flex-direction:column;gap:1px}
+.rt b{font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt small{font-size:13px;color:var(--sub);white-space:nowrap}
+.rt .bad{color:var(--bad)}
+.rt .tg{display:inline-block;font-size:11.5px;font-weight:500;border-radius:6px;padding:0 6px;margin-top:2px;align-self:flex-end}
+.tg.bad{background:var(--bad);color:#fff}.tg.ok{background:var(--okBg);color:var(--ok)}.tg.go{background:#EFF6FF;color:var(--go)}
+.chev{color:var(--dim);font-size:18px;flex:none}
+.sw{position:relative;overflow:hidden;border-top:1px solid #EEEEF0}
+.list>.lh+.sw,.fold>summary+.sw,.mon+.sw,.chk .sw:first-child{border-top:0}
+.sw .r1{position:relative;border-top:0;background:var(--card);transition:transform .18s ease;touch-action:pan-y}
+.sw .r1.bad{background:var(--badBg)}
+.sw.open .r1{transform:translateX(-92px)}
+.sw .del{position:absolute;right:0;top:0;bottom:0;width:92px;border:0;background:var(--bad);color:#fff;font-weight:700;font-size:15px}
+.dlg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:41;width:min(360px,calc(100vw - 32px));background:var(--card);border-radius:16px;padding:22px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.dlg h2{margin:0;font-size:18px}
+.dlg p{margin:0;color:var(--sub);font-size:14px}
+.dlg .acts{display:flex;gap:8px;margin-top:14px}
+.dlg .acts .b{flex:1}
+.dlgscrim{position:fixed;inset:0;background:rgba(24,24,27,.35);z-index:40}
+.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px;font-weight:700;font-size:15px;color:#52525B}
+.fold>summary::after{content:"⌄";margin-left:4px}
+.fold>summary span{margin-left:auto;font-weight:500;color:var(--sub)}
+.fold[open]>summary{border-bottom:1px solid var(--line)}
+.none{padding:28px 16px;text-align:center;color:var(--sub);font-size:14px}
+.mon{padding:10px 16px 6px;font-size:13px;color:var(--sub);font-weight:500;background:#FAFAFA;border-top:1px solid var(--line)}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--dim);padding:4px 2px;gap:8px}
+.foot button{border:0;background:none;color:var(--sub);text-decoration:underline;padding:4px}
+.scrim{position:fixed;inset:0;background:rgba(24,24,27,.28);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--card);z-index:31;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.08)}
+.dh{display:flex;gap:12px;align-items:flex-start;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dh h2{margin:4px 0 0;font-size:18px}
+.dh p{margin:2px 0 0;font-size:12.5px;color:var(--sub)}
+.dh .x{margin-left:auto;border:1px solid var(--line);background:var(--btn);border-radius:9px;width:38px;height:38px;font-size:18px;box-shadow:var(--sh);flex:none}
+.db{flex:1;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:18px}
+.sec h3{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:500}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stg .c{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.stg .c.on{border-color:#BFD3FB;background:#F5F9FF}
+.stg .c>button.m{flex:1;border:0;background:none;text-align:left;padding:8px 10px;display:flex;flex-direction:column;gap:0;min-height:52px}
+.stg .c small{color:var(--sub);font-size:12px}
+.stg .c b{font-size:15px;font-variant-numeric:tabular-nums;font-weight:500}
+.stg .c.on b{color:var(--go)}
+.stg .c .xx{border:0;background:none;color:var(--sub);padding:0 10px;font-size:16px}
+.stg p{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;color:var(--sub)}
+.org{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.org button{border:0;background:var(--btn);padding:0 12px;min-height:34px;font-size:13.5px;color:#52525B}
+.org button[aria-pressed=true]{background:#18181B;color:#fff}
+.lines{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lines>div{display:grid;grid-template-columns:1fr 56px 56px 80px;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid #EEEEF0;font-size:13.5px}
+.lines>div:first-child{border-top:0;background:#FAFAFA;color:var(--sub);font-size:12px}
+.lines input{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:15px;text-align:right}
+.lines .r{text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:84px 1fr;gap:6px 10px;font-size:14px;margin:0}
+.kv dt{color:var(--sub)}.kv dd{margin:0;word-break:break-all}
+.raw{white-space:pre-wrap;background:var(--page);border-radius:10px;padding:10px 12px;font-size:12.5px;margin:0;color:#3F3F46}
+.df{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.df .del2{border:0;background:none;color:var(--bad);font-weight:500;padding:0 6px;min-height:40px}
+.df .dark{margin-left:auto}
+.plist{display:flex;flex-direction:column}
+.plist div{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #EEEEF0;font-size:14px}
+.plist small{color:var(--sub);font-size:12px;display:block}
+.login{max-width:340px;margin:12vh auto;padding:24px 20px;display:flex;flex-direction:column;gap:12px}
+.login h1{margin:0 0 4px;font-size:20px}
+.login input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:#FCFCFD}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="over"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const SB_URL='https://cowldnolxmmfzdhqpmrg.supabase.co',SB_KEY='sb_publishable_Tpv_X8GtD6EYagdpyxseXQ_5196Xd_a';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{v=Number(v);return isFinite(v)?v:0};
+const fmtN=n=>Number(n||0).toLocaleString('ko-KR');
+const pad=n=>('0'+n).slice(-2);
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=iso(new Date());
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const addD=(s,n)=>{const d=pd(s);if(!d)return '';d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const DOW='일월화수목금토';
+const md=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate():''};
+const mdw=s=>{const d=pd(s);return d?(d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')':''};
+const norm=s=>String(s==null?'':s).toUpperCase().replace(/[^0-9A-Z가-힣ㄱ-ㅎ]/g,'');
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>String(s).replace(/[가-힣]/g,c=>CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]);
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
+const BOX=2;
+const P=[
+['L','BUTTON MOCK-NECK LONG SLEEVE (2COLOR)','버튼 모크넥 롱슬리브','모크넥,모쿠넥,목넥,하이넥 티,스트라이프 하이넥 티셔츠,단가라,mockneck'],
+['L','DOUBLE-LAYERED LACE LONG SLEEVE','레이어드 레이스 롱슬리브','레이스 티,레이스 긴팔,더블 레이어드'],
+['L','OVERSIZED HIGH-NECK HOODIE ZIP-UP','하이넥 후드 집업','후드집업,후집,하이넥 집업,오버핏 후드'],
+['L','LONG-PILE FUR JACKET','롱파일 퍼 자켓','퍼자켓,롱퍼,털자켓,롱파일'],
+['L','VEGAN SUEDE FUR HOOD ZIP-UP','비건 스웨이드 퍼 후드 집업','스웨이드,스웨드,무스탕 후드,퍼 집업'],
+['L','VOLUME FUR HOOD CROPPED PADDING','볼륨 퍼 후드 크롭 패딩','크롭패딩,퍼 패딩,숏패딩'],
+['L','CLOUD HOODED PUFFER JACKET','클라우드 후드 패딩','구름 패딩,푸퍼,후드 패딩'],
+['L','FLOW OVERSIZED LEATHER JACKET','플로우 오버핏 레더 자켓','레더,가죽자켓,레자'],
+['L','COMFORT HALF-ZIP FLEECE','반집업 후리스','후리스,플리스,하프집업'],
+['V','POGNY DEEP V KNIT','포그니 니트','포근 니트,딥브이,브이넥 니트,포그니'],
+['V','SCULPT DRAPING KNIT','드레이핑 니트','드레이핑 넥 니트,스컬프,드레이프'],
+['V','MOEL HIGH-NECK WOOL LONG COAT','모엘 하이넥 롱코트','울코트,롱코트,모엘'],
+['V','UTILITY CROPPED CARGO PANTS','크롭 카고 팬츠','카고,카고바지,유틸리티'],
+['V','LONG TOUCH KNIT GLOVES','터치 니트 장갑','장갑,터치장갑'],
+['V','MILKY BLOOM FUR JACKET','밀키 블룸 퍼 자켓','밀키,블룸'],
+['V','DEEP HOOD FUR PARKA','딥후드 퍼 파카','파카,야상'],
+['V','SNUG HIGH-NECK FUR JACKET','스너그 하이넥 퍼 자켓','스너그,하이넥 퍼'],
+['V','LOV FUR CLIP MUFFLER','퍼 클립 머플러','머플러,목도리'],
+['V','FUR LINE MA-1 JACKET','퍼 안감 MA-1','항공점퍼,엠에이원,MA1'],
+['V','PLUSH FUR HALF COAT','플러시 퍼 하프코트','하프코트,퍼코트'],
+['V','SHAGGY REVERSIBLE STRING MUSTANG','섀기 리버시블 무스탕','샤기,무스탕,양면'],
+['V','HONEY CAMEL REVERSIBLE MUSTANG','허니 카멜 리버시블 무스탕','카멜 무스탕,허니'],
+['V','WRAP V-NECK KNIT TEE','랩 브이넥 니트 티','랩 니트,브이넥 반팔'],
+['V','MULTI BUTTON SHORT SLEEVE KNIT','멀티 버튼 반팔 니트','버튼 니트,반팔 니트'],
+['V','MULTI LACE CAMI TOP','멀티 레이스 캐미 탑','캐미,나시,끈나시'],
+['V','MELTING PANTS','멜팅 팬츠','멜팅,밴딩 팬츠'],
+['V','COZY HEAT BANDING PANTS','코지 히트 밴딩 팬츠','기모바지,히트 팬츠'],
+['V','HERITAGE WORK JACKET','헤리티지 워크 자켓','워크자켓,초어자켓']
+].map(a=>({b:a[0],en:a[1],ko:a[2],al:a[3].split(',')}));
+const PK=o=>(o.brand==='lessetter'?'L':'V')+'|'+String(o.name||'').toUpperCase().trim();
+const PROD={};P.forEach(p=>{PROD[p.b+'|'+p.en]=p});
+const prodOf=o=>PROD[PK(o)]||{b:PK(o)[0],en:o.name||'',ko:o.nameKo||o.name||'(이름 없음)',al:[]};
+const COL={'그레이':['GRAY','GREY'],'회색':['GRAY','GREY'],'차콜':['CHARCOAL','DARK GRAY'],'다크그레이':['DARK GRAY','CHARCOAL'],'보라':['PURPLE'],'퍼플':['PURPLE'],'블랙':['BLACK'],'검정':['BLACK'],'화이트':['WHITE'],'아이보리':['IVORY'],'크림':['CREAM'],'크림베이지':['CREAM BEIGE'],'오트밀':['OATMEAL'],'베이지':['BEIGE'],'브라운':['BROWN'],'카키':['KHAKI'],'네이비':['NAVY'],'멜란지':['MELANGE GREY'],'멜란지그레이':['MELANGE GREY'],'코코아':['COCOA'],'토프':['TAUPE'],'애쉬그레이':['ASH GRAY'],'애쉬':['ASH GRAY'],'미스티베이지':['MISTY BEIGE']};
+const KO={GRAY:'그레이',GREY:'그레이',DARKGRAY:'다크그레이',CHARCOAL:'차콜',PURPLE:'보라',BLACK:'블랙',WHITE:'화이트',IVORY:'아이보리',CREAM:'크림',CREAMBEIGE:'크림베이지',OATMEAL:'오트밀',BEIGE:'베이지',BROWN:'브라운',KHAKI:'카키',NAVY:'네이비',MELANGEGREY:'멜란지',COCOA:'코코아',TAUPE:'토프',ASHGRAY:'애쉬그레이',MISTYBEIGE:'미스티베이지'};
+const colKo=c=>KO[norm(c)]||c||'';
+const sz=o=>o.size&&!/ONE|FREE/i.test(o.size)?' '+o.size:'';
+const btag=b=>b==='L'?'<span class="tag tL">LESSETTER</span>':'<span class="tag tV">LOVLOV</span>';
+const otag=o=>o==='빅딜리버리'?'<span class="tag tO">빅딜</span>':o==='광저우'?'<span class="tag tG">광저우</span>':'';
+
+/* ===== 데이터 연결 (기존 현황판과 같은 데이터) ===== */
+let R=[],O=[],TH={},pass='',uname='',pending=0,lastSig='',tsig='',AUTH=false,LOGERR='',pollT=null;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function rpc(fn,args){return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)}).then(r=>r.text().then(tx=>{let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}if(!r.ok){const er=new Error((j&&j.message)||('HTTP '+r.status));er.bad=/bad passcode/.test(tx);throw er}return j}))}
+function normSt(o){let x=o.status;if(x==='draft'||x==='producing'||x==='ready'||!x)x='ordered';if(x==='shipped'&&o.gzArr)x='warehouse';if(x!==o.status)o.status=x;return o}
+const sent=o=>num(o.shippedQty)||num(o.qty);
+const left=o=>Math.max(0,num(o.qty)-num(o.shippedQty));
+function rebuild(){
+  O=[];
+  R.forEach(r=>{const sq=num(r.shippedQty);
+    if(r.shipDate&&sq>0&&sq<num(r.qty)&&(r.status==='shipped'||r.status==='warehouse')){
+      O.push(Object.assign({},r,{qty:sq,_p:r.id}));
+      O.push(Object.assign({},r,{id:r.id+'~rest',_v:r.id,qty:num(r.qty)-sq,shippedQty:0,shipDate:'',gzArr:'',portDate:'',eta:'',etaConf:'',status:'ordered',receivedQty:null}));
+    }else O.push(r);
+  });
+}
+function applyBoard(b){const sig=JSON.stringify(b);if(sig===lastSig)return false;lastSig=sig;R=(b.orders||[]).map(normSt);rebuild();return true}
+function poll(){
+  if(!AUTH||pending>0)return Promise.resolve();
+  return rpc('get_board',{p:pass}).then(b=>{if(pending===0&&applyBoard(b||{})){if(!busy())render()}loadThumbs()},e=>{if(e.bad)logout(true)});
+}
+function busy(){const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.id!=='q'))&&a.value}
+function loadThumbs(){
+  const sig=R.map(o=>o.id+':'+(o.photoAt||o.hasPhoto||'')).join('|');if(sig===tsig)return;tsig=sig;
+  rpc('get_thumbs',{p:pass}).then(m=>{TH=m||{};render()},()=>{tsig=''});
+}
+function tryLogin(p,n,silent){
+  return rpc('get_board',{p:p}).then(b=>{pass=p;uname=n||'';AUTH=true;lsSet('lvPass',p);lsSet('lvName',uname);applyBoard(b||{});render();loadThumbs();clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)poll()},8000);return true},e=>{if(!silent){LOGERR=e.bad?'비밀번호가 맞지 않아요':'연결이 안 돼요';render()}return false});
+}
+function logout(wrong){AUTH=false;pass='';clearInterval(pollT);R=[];O=[];lsSet('lvPass','');LOGERR=wrong?'비밀번호가 맞지 않아요':'';render()}
+const raw=id=>R.find(r=>r.id===id);
+const newId=()=>'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const finish=p=>p.then(()=>{},()=>toast('저장 실패 · 다시 시도해 주세요')).then(()=>{pending--;lastSig='';return poll()});
+function save(id,patch){
+  const o=raw(id);if(!o||!AUTH)return Promise.resolve();
+  patch=Object.assign({},patch);
+  if(patch.portDate){patch.eta=patch.portDate;patch.etaConf='confirmed'}
+  else if(patch.gzArr&&patch.eta===undefined){patch.eta=addD(patch.gzArr,(patch.origin||o.origin)==='빅딜리버리'?2:4);patch.etaConf='estimated'}
+  if(patch.gzArr&&patch.status===undefined&&(o.status==='ordered'||o.status==='shipped'))patch.status='warehouse';
+  const body=Object.assign({},patch,{updatedAt:Date.now(),updatedName:uname,updatedSide:'kr'});
+  Object.assign(o,body);rebuild();pending++;
+  return finish(rpc('save_order',{p:pass,oid:id,patch:body}));
+}
+function addRow(doc){const id=newId();R.push(Object.assign({id},doc));rebuild();pending++;finish(rpc('save_order',{p:pass,oid:id,patch:doc}));return raw(id)}
+function delRaw(id){R=R.filter(r=>r.id!==id);rebuild();pending++;finish(rpc('delete_order',{p:pass,oid:id}))}
+const STAGEKEYS=['shipDate','gzArr','portDate','eta','etaConf','receivedQty','lotId','lot','lotRaw','box','decl'];
+/* 화면에서 본 줄이 쪼갠 가짜 줄이면 실제 줄로 만들어 줌 */
+function real(o){
+  if(!o._v)return raw(o.id);
+  const par=raw(o._v);if(!par)return null;
+  const sq=num(par.shippedQty),rest=num(par.qty)-sq;
+  const doc=Object.assign({},par);STAGEKEYS.concat(['id','shippedQty','updatedAt']).forEach(k=>delete doc[k]);
+  Object.assign(doc,{qty:rest,shippedQty:0,status:'ordered',shipDate:'',gzArr:'',portDate:'',eta:'',etaConf:''});
+  save(par.id,{qty:sq});
+  return addRow(doc);
+}
+
+/* ===== 상태 ===== */
+const stOf=o=>o.status==='received'?'done':(o.status==='shipped'||o.status==='warehouse')?'go':'wait';
+function chkOf(o){
+  const s=stOf(o);
+  if(s==='done'){if(o.receivedQty!=null&&o.receivedQty!==''&&num(o.receivedQty)!==sent(o)&&!o.rcvOk)return '입고 '+fmtN(o.receivedQty)+' / 출고 '+fmtN(sent(o));return ''}
+  if(s==='go'){if(!o.shipDate)return '출고일 없음';if(o.eta&&o.eta<TODAY)return '도착 예정 '+diff(o.eta,TODAY)+'일 지남'}
+  return '';
+}
+const KEYOF=o=>{const s=stOf(o);return PK(o)+'|'+(o.origin||'')+'|'+s+'|'+(s==='wait'?(o.round||''):(o.shipDate||'')+'|'+o.status)};
+function groups(list){const m=new Map();list.forEach(o=>{const k=KEYOF(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.entries()].map(([k,g])=>({k,g,st:stOf(g[0]),p:prodOf(g[0]),origin:g[0].origin||'',chk:g.map(chkOf).find(Boolean)||''}))}
+
+/* ===== 검색 ===== */
+function hay(o){const p=prodOf(o);return [p.ko,p.en,p.al.join(' '),o.color,colKo(o.color),o.size,o.round+'차',md(o.shipDate),o.origin,p.b==='L'?'레세터 LESSETTER':'로브로브 LOVLOV'].join(' ')}
+function hit(o,q){
+  const toks=q.trim().split(/\s+/).filter(Boolean);if(!toks.length)return true;
+  const h=hay(o),hn=norm(h),hc=cho(hn),p=prodOf(o),words=h.toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(w=>w.length>2).concat(p.al.map(norm),[norm(p.ko),norm(p.en)]);
+  const one=t=>{const n=norm(t);if(!n)return true;if(hn.includes(n))return true;if(/^[ㄱ-ㅎ]+$/.test(n))return hc.includes(n);if(/^[A-Z]{4,}$/.test(n))return words.some(w=>lev(w,n)<=(n.length>6?2:1));if(/[가-힣]/.test(n)&&n.length>=3)return words.some(w=>/[가-힣]/.test(w)&&lev(w,n)<=1);return false};
+  return toks.every(one)||(toks.length>1&&one(toks.join('')));
+}
+
+/* ===== 메시지 읽기 + 매칭 ===== */
+const MARK=/^\s*([①-⑳]|LSM-?\d+|\d+\s*[.)])\s*(.*)$/i,SIZE=/\b(XS|S|M|L|XL|XXL|2XL|3XL|4XL)\b/i;
+function parse(text){
+  const out={date:TODAY,lots:[]};let cur=null;
+  String(text||'').split(/\r?\n/).forEach(rw=>{
+    const l=rw.trim();if(!l)return;
+    const h=/^출고\s*(\d{1,2})\s*[\/.월]\s*(\d{1,2})/.exec(l);
+    if(h&&!cur){out.date=TODAY.slice(0,4)+'-'+pad(+h[1])+'-'+pad(+h[2]);return}
+    if(/^출고/.test(l)&&!cur)return;
+    const mk=MARK.exec(l);
+    if(mk&&!/^\d+\s*[.)]\s*\d/.test(l)){cur={label:mk[1],name:'',segs:[],box:'X',decl:''};out.lots.push(cur);if(mk[2])cur.name=mk[2].replace(/\s*\(.*\)\s*$/,'').trim();return}
+    if(!cur){cur={label:'',name:'',segs:[],box:'X',decl:''};out.lots.push(cur)}
+    const kv=/^(수량|박스|포장|신고가|성분)\s*[:：]?\s*(.*)$/.exec(l);
+    const ql=kv&&kv[1]==='수량'?kv[2]:(!kv&&/\d+\s*장?/.test(l)&&cur.name&&!cur.segs.length?l:null);
+    if(ql!=null){ql.split(/[—–]|총\s*\d/)[0].split(/[\/,·]/).forEach(p=>{const m=/^(.*?)(\d[\d,]*)\s*장?\s*$/.exec(p.trim());if(!m)return;let c=m[1].trim(),s='';const sm=SIZE.exec(c);if(sm){s=sm[1].toUpperCase();c=c.replace(sm[0],'').trim()}cur.segs.push({c,s,q:num(m[2].replace(/,/g,''))})});return}
+    if(kv&&(kv[1]==='박스'||kv[1]==='포장')){cur.box=/O|ㅇ|있|갈|변경/i.test(kv[2])?'O':'X';return}
+    if(kv&&kv[1]==='신고가'){cur.decl=kv[2];return}
+    if(kv)return;
+    if(!cur.name)cur.name=l.replace(/\s*\(.*\)\s*$/,'').trim();
+  });
+  out.lots=out.lots.filter(x=>x.name||x.segs.length);return out;
+}
+function findProd(name){const n=norm(name);if(!n)return '';let best='',bd=9;P.forEach(p=>{[p.ko,p.en].concat(p.al).forEach(a=>{const an=norm(a);if(!an)return;const d=an===n?0:(an.length>2&&(n.includes(an)||an.includes(n)))?1:lev(an,n);if(d<bd){bd=d;best=p.b+'|'+p.en}})});return bd<=2?best:''}
+const openRows=k=>O.filter(o=>PK(o)===k&&stOf(o)==='wait'&&(!o.origin||o.origin==='광저우'));
+let ov={},MSG='';
+function plan(p){
+  return p.lots.map((lot,i)=>{
+    const v=ov[i]||(ov[i]={});const key=v.prod||findProd(lot.name);const box=v.box||lot.box;
+    const rows=openRows(key),cols=[...new Set((rows.length?rows:O.filter(o=>PK(o)===key)).map(o=>o.color))];
+    const lines=lot.segs.map((sg,si)=>{
+      let col=(v.col||{})[si]||'';
+      if(!col&&sg.c){const c=COL[sg.c.replace(/\s/g,'')]||[sg.c];col=cols.find(x=>c.some(y=>norm(y)===norm(x)))||''}
+      if(!col&&!sg.c&&cols.length===1)col=cols[0];
+      const cand=rows.filter(o=>o.color===col&&(!sg.s||norm(o.size)===norm(sg.s))).sort((a,b)=>num(a.round)-num(b.round)||String(a.size).localeCompare(String(b.size)));
+      if(col&&!cand.length){const all=O.filter(o=>PK(o)===key&&o.color===col).sort((a,b)=>num(b.round)-num(a.round));if(all.length)return {sg,si,col,cols,cand:[],parts:[{o:all[0],q:sg.q,over:sg.q,extra:true}]}}
+      let rest=sg.q;const parts=[];const pick=(v.rnd||{})[si];
+      const order=pick?cand.filter(o=>o.id===pick).concat(cand.filter(o=>o.id!==pick)):cand;
+      order.forEach(o=>{if(rest<=0)return;const t=Math.min(left(o),rest);if(t<=0)return;rest-=t;parts.push({o,q:t})});
+      if(rest>0&&order.length){const last=parts.length?parts[parts.length-1]:{o:order[0],q:0};if(!parts.includes(last))parts.push(last);last.q+=rest;last.over=rest}
+      return {sg,si,col,cols,cand,parts};
+    });
+    const ship=addD(p.date,box==='O'?BOX:0);
+    return {lot,i,key,box,lines,ship};
+  });
+}
+function logi(p,pl){let tot=0;const rows=pl.map((x,n)=>{const pr=PROD[x.key];const rs=[...new Set(x.lines.flatMap(l=>l.parts.map(pp=>pp.o.round+'차')))];const cs=x.lines.map(l=>(l.sg.c||colKo(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q);const q=x.lot.segs.reduce((a,s)=>a+s.q,0);tot+=q;return (n+1)+'. '+(pr?pr.ko:x.lot.name)+(rs.length?' '+rs.join('·'):'')+' - '+fmtN(q)+'장 ('+cs.join(' / ')+')'+(x.box==='O'?' · 박스 갈이':'')});return '안녕하세요, '+md(p.date)+' 중국 출고된 상품 공유드립니다.\n\n'+rows.join('\n')+'\n\n총 '+fmtN(tot)+'장입니다. 확인 부탁드릴게요!'}
+function cleanMsg(p,pl){return '출고 '+md(p.date)+' 해운\n\n'+pl.map((x,n)=>{const pr=PROD[x.key];return '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.charAt(n)+' '+(pr?pr.ko:x.lot.name)+'\n수량: '+x.lines.map(l=>(l.sg.c||colKo(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q+'장').join(' / ')+'\n박스: '+x.box+(x.lot.decl?'\n신고가: '+x.lot.decl:'')}).join('\n\n')}
+
+/* ===== 화면 상태 ===== */
+let DEL=null,DELUNDO=null,PTYPE='mouse',CLK=null,TOUCH=null,TAB='go',Q='',OPEN=null,UNDO=[],SHOWP=false,CHKOPEN=false,ORG='',BR='';const SEEN=new Set();
+const base=()=>O.filter(o=>hit(o,Q)&&(!ORG||(o.origin||'')===ORG)&&(!BR||(BR==='L')===(o.brand==='lessetter')));
+const ini=p=>esc(p.ko.replace(/\s/g,'').slice(0,2));
+const rounds=g=>[...new Set(g.map(o=>o.round+'차'))].sort().join('·');
+const phOf=x=>{const t=x.g.map(o=>TH[o.id]).find(Boolean);return t?'<img src="'+esc(t)+'" alt="">':ini(x.p)};
+function qtyLine(x){const by={};x.g.forEach(o=>{const k=colKo(o.color)+sz(o);const b=by[k]||(by[k]={q:0,ord:0});b.q+=x.st==='wait'?left(o):sent(o);b.ord+=num(o.qty)});
+  return Object.keys(by).map(k=>{const b=by[k],ovq=b.q-b.ord;return esc(k)+' '+fmtN(b.q)+(x.st!=='wait'&&ovq>0?' <em>+'+fmtN(ovq)+' 초과</em>':'')}).join(' · ')}
+function factoryLeft(x){const cs=new Set(x.g.map(o=>o.color));return O.filter(o=>PK(o)===PK(x.g[0])&&cs.has(o.color)&&stOf(o)==='wait'&&(o.origin||'')===x.origin).reduce((a,o)=>a+left(o),0)}
+const firstOf=(g,f)=>{for(const o of g)if(o[f])return o[f];return ''};
+function row(x){
+  const tot=x.g.reduce((a,o)=>a+(x.st==='wait'?left(o):sent(o)),0);let rt='';
+  const eta=firstOf(x.g,'eta'),cf=x.g.some(o=>o.etaConf==='confirmed');
+  if(x.st==='wait')rt='<b>출고 전</b><small>'+fmtN(tot)+'장</small>';
+  else if(x.st==='go'){
+    const wh=x.g.every(o=>o.status==='warehouse'),sd=firstOf(x.g,'shipDate');
+    if(!sd)rt='<b class="bad">출고일 없음</b><small>'+fmtN(tot)+'장</small>';
+    else if(eta){const d=diff(TODAY,eta);rt='<b>'+esc(md(eta))+(cf?' 도착':' 예정')+'</b><small>'+fmtN(tot)+'장 · '+(d>0?'D-'+d:d===0?'오늘':(-d)+'일 지남')+'</small>'}
+    else rt='<b>'+esc(md(sd))+' 출고</b><small>'+fmtN(tot)+'장 · 창고 도착 전</small>';
+    rt+='<span class="tg go">'+(wh?'창고 도착':'배송 중')+'</span>';
+  }else{
+    const dt=firstOf(x.g,'portDate')||eta||firstOf(x.g,'gzArr'),r=x.g.reduce((a,o)=>a+(o.receivedQty!=null&&o.receivedQty!==''?num(o.receivedQty):0),0),has=x.g.some(o=>o.receivedQty!=null&&o.receivedQty!=='');
+    rt='<b>'+esc(md(dt))+' 한국 도착</b><small>'+(has?'입고 '+fmtN(r)+' / 출고 '+fmtN(tot):fmtN(tot)+'장')+'</small>'+(x.chk?'<span class="tg bad">'+esc(x.chk)+'</span>':'<span class="tg ok">입고 확인</span>');
+  }
+  const fl=x.st!=='wait'?factoryLeft(x):0;
+  const bad=!!x.chk&&x.st!=='done';
+  return '<div class="sw"><button class="del" data-del="'+esc(x.k)+'" tabindex="-1">삭제</button><button class="r1'+(bad?' bad':'')+'" data-open="'+esc(x.k)+'"><span class="ph">'+phOf(x)+'</span><span class="mid"><span class="rd">'+btag(x.p.b)+otag(x.origin)+esc(rounds(x.g))+'</span><b>'+esc(x.p.ko)+'</b><span class="q">'+qtyLine(x)+(fl?' <i>· 공장 잔량 '+fmtN(fl)+'</i>':'')+'</span></span><span class="rt">'+rt+'</span><span class="chev" aria-hidden="true">›</span></button></div>';
+}
+function sortKey(x){return firstOf(x.g,'eta')||firstOf(x.g,'shipDate')||'9999'}
+function render(){
+  if(!AUTH){
+    $('over').innerHTML='';
+    $('app').innerHTML='<form class="box login" id="lg"><h1>중국사입 현황 (V3 테스트)</h1><input id="lgN" placeholder="이름" autocomplete="name" value="'+esc(lsGet('lvName')||'')+'"><input id="lgP" type="password" placeholder="비밀번호" autocomplete="current-password" required>'+(LOGERR?'<div class="warn">'+esc(LOGERR)+'</div>':'')+'<button class="b dark" type="submit">들어가기</button></form>';
+    return;
+  }
+  const all=groups(base()),go=all.filter(x=>x.st==='go').sort((a,b)=>sortKey(a).localeCompare(sortKey(b))),wt=all.filter(x=>x.st==='wait'),dn=all.filter(x=>x.st==='done'),chk=all.filter(x=>x.chk);
+  const cnt=o=>O.filter(r=>hit(r,Q)&&(o.org===undefined||(r.origin||'')===o.org)&&(o.br===undefined||(o.br==='L')===(r.brand==='lessetter'))).length;
+  let h='<div class="top"><h1>중국사입</h1><span class="tst">V3 테스트</span><div class="tabs" role="tablist"><button data-tab="go" aria-pressed="'+(TAB==='go')+'">오는 중<b>'+go.length+'</b></button><button data-tab="done" aria-pressed="'+(TAB==='done')+'">입고 완료</button></div></div>';
+  if(TAB==='go'){
+    h+='<section class="box in" aria-label="출고 등록"><textarea id="msg" placeholder="광저우 출고 메시지를 붙여넣으세요" aria-label="출고 메시지">'+esc(MSG)+'</textarea><div class="row"><details><summary>양식</summary><pre id="tpl">출고 12/9 해운\n\n① 모크넥 롱슬리브\n수량: 그레이 293장 / 차콜 55장\n박스: X\n신고가: 30위안\n\n② 포그니 니트\n수량: 보라 50장 / 그레이 100장\n박스: X\n신고가: 78위안</pre><button class="b" data-copy="tpl">양식 복사</button></details></div><div id="ana">'+anaHTML()+'</div></section>';
+  }
+  h+='<label class="find"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" value="'+esc(Q)+'" placeholder="상품명, 색상, 차수 검색" aria-label="검색">'+(Q?'<button data-clr aria-label="지우기">×</button>':'')+'</label>';
+  h+='<div class="flt"><div class="seg" role="group" aria-label="출고지">'+[['','전체'],['광저우','광저우'],['빅딜리버리','빅딜리버리']].map(a=>'<button data-org="'+a[0]+'" aria-pressed="'+(ORG===a[0])+'">'+a[1]+'<b>'+cnt(a[0]===''?{}:{org:a[0]})+'</b></button>').join('')+'</div><div class="seg" role="group" aria-label="브랜드">'+[['','전체'],['V','LOVLOV'],['L','LESSETTER']].map(a=>'<button data-br="'+a[0]+'" aria-pressed="'+(BR===a[0])+'">'+a[1]+'</button>').join('')+'</div></div>';
+  h+='<section class="box chk'+(chk.length?' on':'')+'"><button data-chk aria-expanded="'+CHKOPEN+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'+(chk.length?'<path d="M12 7v6M12 16.5v.5"/>':'<path d="M8 12l3 3 5-6"/>')+'</svg>확인 필요<span class="n">'+chk.length+'건 '+(chk.length?(CHKOPEN?'⌃':'⌄'):'')+'</span></button>'+(CHKOPEN&&chk.length?'<div style="border-top:1px solid #F3B4B4;background:var(--card);border-radius:0 0 14px 14px;overflow:hidden">'+chk.map(row).join('')+'</div>':'')+'</section>';
+  if(TAB==='go'){
+    h+='<section class="box list"><div class="lh"><b>오는 중</b><span>'+go.length+'건</span></div>'+(go.length?go.map(row).join(''):'<div class="none">'+(Q?'검색 결과가 없어요':'지금 오는 물건이 없어요')+'</div>')+'</section>';
+    h+='<details class="box fold"'+(Q&&wt.length?' open':'')+'><summary>아직 출고 전<span>'+wt.length+'건</span></summary>'+wt.map(row).join('')+'</details>';
+  }else{
+    const dk=x=>String(firstOf(x.g,'portDate')||firstOf(x.g,'eta')||firstOf(x.g,'gzArr')||'');
+    const s=dn.sort((a,b)=>dk(b).localeCompare(dk(a)));let lm='',body='';
+    s.forEach(x=>{const m=dk(x).slice(0,7)||'날짜 없음';if(m!==lm){lm=m;body+='<div class="mon">'+(m.length===7?(+m.slice(0,4))+'년 '+(+m.slice(5))+'월':m)+'</div>'}body+=row(x)});
+    h+='<section class="box list"><div class="lh"><b>입고 완료</b><span>'+dn.length+'건</span></div>'+(dn.length?body:'<div class="none">아직 없어요</div>')+'</section>';
+  }
+  h+='<div class="foot"><span>실제 데이터와 연결됨 · 변경하면 기존 현황판에도 반영돼요</span><button data-prods>상품 사전</button></div>';
+  const fid=document.activeElement&&document.activeElement.id,pos=fid&&document.activeElement.selectionStart;
+  $('app').innerHTML=h;
+  if(fid&&$(fid)){const e=$(fid);e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
+  drawer();
+}
+
+/* ===== 메시지 분석 ===== */
+let P0=null,PL=[];
+function anaHTML(){
+  P0=MSG.trim()?parse(MSG):null;PL=P0?plan(P0):[];
+  if(!P0||!PL.length)return '';
+  const dup=SEEN.has(norm(MSG)),errs=PL.filter(x=>!x.key||x.lines.some(l=>!l.parts.length)).length,tq=PL.reduce((a,x)=>a+x.lot.segs.reduce((b,s)=>b+s.q,0),0);
+  let h='<div class="ana"><div class="sum"><span>출고 <b>'+esc(md(P0.date))+'</b></span><span>상품 <b>'+PL.length+'</b></span><span>총 <b>'+fmtN(tq)+'</b>장</span></div>';
+  if(dup)h+='<div class="warn">이미 등록한 메시지예요</div>';
+  if(errs)h+='<div class="warn">빨간 상품 '+errs+'개만 골라주세요</div>';
+  PL.forEach(x=>{const pr=PROD[x.key];const bad=!x.key||x.lines.some(l=>!l.parts.length);
+    h+='<div class="it'+(bad?' err':'')+'"><div class="h">'+(pr?btag(pr.b)+'<b>'+esc(pr.ko)+'</b>':'<select data-prod="'+x.i+'" aria-label="상품"><option value="">'+esc(x.lot.name||'상품')+' → 상품 고르기</option>'+P.map(p=>'<option value="'+esc(p.b+'|'+p.en)+'">'+(p.b==='L'?'레세터':'로브로브')+' · '+esc(p.ko)+'</option>').join('')+'</select>')+(pr&&norm(pr.ko)!==norm(x.lot.name)?'<small>'+esc(x.lot.name)+'</small>':'')+'<span class="boxp" role="group" aria-label="박스"><button data-box="'+x.i+'" data-v="X" aria-pressed="'+(x.box!=='O')+'">박스 X</button><button data-box="'+x.i+'" data-v="O" aria-pressed="'+(x.box==='O')+'">박스 O +2일</button></span></div><div class="chips">';
+    x.lines.forEach(l=>{
+      if(!l.col){h+='<span class="chip">'+esc((l.sg.c||'색 없음')+' '+l.sg.q)+'<select data-col="'+x.i+'" data-si="'+l.si+'" aria-label="색"><option value="">색 고르기</option>'+l.cols.map(c=>'<option value="'+esc(c)+'">'+esc(colKo(c))+'</option>').join('')+'</select></span>';return}
+      if(!l.parts.length){h+='<span class="chip">'+esc(colKo(l.col)+' '+l.sg.q)+'<span class="ov">주문 없음</span></span>';return}
+      l.parts.forEach((pp,pi)=>{const o=pp.o;h+='<span class="chip">'+esc(colKo(o.color)+sz(o))+' <b>'+fmtN(pp.q)+'</b>'+(pi===0&&l.cand.length>1?'<select data-rnd="'+x.i+'" data-si="'+l.si+'" aria-label="차수">'+l.cand.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===o.id?' selected':'')+'>'+esc(c.round+'차'+sz(c)+' · 남음 '+left(c))+'</option>').join('')+'</select>':'<span class="r">'+esc(o.round+'차')+'</span>')+(pp.extra?'<span class="ov">주문 없음 · 추가</span>':pp.over?'<span class="ov">+'+pp.over+' 초과</span>':left(o)>pp.q?'<span class="lf">'+(left(o)-pp.q)+' 남음</span>':'')+'</span>'});
+    });
+    h+='</div></div>'});
+  const ok=!errs&&!dup;
+  if(ok)h+='<pre id="cl" hidden>'+esc(cleanMsg(P0,PL))+'</pre><pre id="lt" hidden>'+esc(logi(P0,PL))+'</pre>';
+  h+='<div class="acts">'+(ok?'<button class="b" data-copy="cl">광저우 전달용 복사</button><button class="b" data-copy="lt">한국 물류 문구 복사</button>':'')+'<button class="b dark" id="doReg"'+(ok?'':' disabled')+'>'+fmtN(tq)+'장 등록</button></div></div>';
+  return h;
+}
+function register(){
+  if(!P0||!PL.length||!AUTH)return;
+  const id='L'+Date.now(),restore=[],added=[];let n=0;const tq=PL.reduce((a,x)=>a+x.lot.segs.reduce((b,s)=>b+s.q,0),0);
+  const memo=(o,keys)=>{if(restore.some(r=>r.id===o.id))return;const old={};keys.forEach(k=>{old[k]=o[k]===undefined?'':o[k]});restore.push({id:o.id,old})};
+  const KS=['qty','shippedQty','status','shipDate','origin','lotId','lot','lotRaw','box','decl'];
+  const todo=[];
+  PL.forEach(x=>x.lines.forEach(l=>l.parts.forEach(pp=>todo.push({x,pp}))));
+  todo.forEach(({x,pp})=>{
+    const meta={lotId:id,lot:(x.lot.label||'')+' '+md(P0.date)+' 출고',decl:x.lot.decl||'',box:x.box,lotRaw:MSG};
+    if(pp.extra){const src=pp.o,doc=Object.assign({},src);STAGEKEYS.concat(['id','shippedQty','updatedAt','_v','_p']).forEach(k=>delete doc[k]);const nw=addRow(Object.assign(doc,meta,{qty:pp.q,shippedQty:pp.q,status:'shipped',shipDate:x.ship,origin:'광저우',noteKo:'주문 없음 · 출고 메시지로 추가'}));added.push(nw.id);n++;return}
+    const wasV=!!pp.o._v;let o=pp.o;
+    if(wasV&&raw(o._v))memo(raw(o._v),['qty']);
+    const left0=left(o),rem=left0-pp.q;
+    o=real(o);if(!o)return;
+    if(wasV)added.push(o.id);else memo(o,KS);
+    if(rem>0){const doc=Object.assign({},o);STAGEKEYS.concat(['id','shippedQty','updatedAt','_v','_p']).forEach(k=>delete doc[k]);const nw=addRow(Object.assign(doc,{qty:rem,shippedQty:0,status:'ordered',shipDate:'',gzArr:'',portDate:'',eta:'',etaConf:''}));added.push(nw.id);save(o.id,Object.assign({qty:num(o.shippedQty)+pp.q,shippedQty:num(o.shippedQty)+pp.q,status:'shipped',shipDate:x.ship,origin:'광저우'},meta))}
+    else save(o.id,Object.assign({shippedQty:num(o.shippedQty)+pp.q,status:'shipped',shipDate:x.ship,origin:'광저우'},meta));
+    n++;
+  });
+  UNDO.push({id,restore,added,key:norm(MSG)});SEEN.add(norm(MSG));MSG='';ov={};render();toast(fmtN(tq)+'장 등록 · 오는 중',id);
+}
+function undoReg(id){
+  const u=UNDO.find(x=>x.id===id);if(!u)return;
+  u.added.forEach(i=>{if(raw(i))delRaw(i)});
+  u.restore.forEach(r=>{if(raw(r.id))save(r.id,r.old)});
+  SEEN.delete(u.key);UNDO=UNDO.filter(x=>x!==u);OPEN=null;render();toast('등록을 취소했어요');
+}
+
+/* ===== 삭제 ===== */
+function doDelete(k){
+  const x=groups(O).find(y=>y.k===k);if(!x)return;
+  const keep=[];
+  x.g.forEach(o=>{
+    if(o._v){const par=raw(o._v);if(par){keep.push({id:par.id,patch:{qty:par.qty}});save(par.id,{qty:num(par.shippedQty)})}}
+    else{const r=raw(o.id);if(r){keep.push({id:r.id,patch:JSON.parse(JSON.stringify(r)),del:true});delRaw(r.id)}}
+  });
+  DELUNDO=keep;DEL=null;OPEN=null;render();toast(x.p.ko+' 삭제했어요','__del');
+}
+function undoDelete(){if(!DELUNDO)return;DELUNDO.forEach(d=>{if(d.del){R.push(d.patch);rebuild();pending++;finish(rpc('save_order',{p:pass,oid:d.id,patch:d.patch}))}else save(d.id,d.patch)});DELUNDO=null;render();toast('되돌렸어요')}
+function closeSwipes(except){document.querySelectorAll('.sw.open').forEach(w=>{if(w!==except)w.classList.remove('open')})}
+
+/* ===== 날짜 단계 (상세 패널) ===== */
+function setStage(rows,k,v){
+  rows.forEach(r0=>{
+    const o=real(r0);if(!o)return;const p={};
+    if(!v){
+      p[k]='';
+      if(k==='shipDate'){if(['shipped','warehouse','received'].includes(o.status))p.status='ordered';p.gzArr='';p.portDate='';p.eta='';p.etaConf=''}
+      else if(k==='gzArr'){if(o.status==='warehouse'||o.status==='received')p.status=o.shipDate?'shipped':'ordered';p.portDate='';p.eta='';p.etaConf=''}
+      else if(k==='portDate'){if(o.status==='received')p.status=o.gzArr?'warehouse':(o.shipDate?'shipped':'ordered');p.eta=o.gzArr?addD(o.gzArr,o.origin==='빅딜리버리'?2:4):'';p.etaConf=o.gzArr?'estimated':''}
+      else if(k==='eta'){p.etaConf=''}
+    }else{
+      p[k]=v;
+      if(k==='shipDate'){if(o.status==='ordered')p.status='shipped'}
+      else if(k==='gzArr'){if(o.status!=='received')p.status='warehouse'}
+      else if(k==='portDate'){p.status='received'}
+      else if(k==='eta'){p.etaConf='confirmed'}
+    }
+    save(o.id,p);
+  });
+  render();
+}
+function pickDate(btn,cur,cb){
+  const inp=document.createElement('input');inp.type='date';inp.value=cur||TODAY;
+  const r=btn.getBoundingClientRect();inp.style.cssText='position:fixed;left:'+r.left+'px;top:'+(r.bottom-4)+'px;width:'+Math.max(r.width,150)+'px;opacity:0;z-index:9999';
+  document.body.appendChild(inp);let dn=false;const fin=()=>{if(inp.parentNode)inp.parentNode.removeChild(inp)};
+  inp.addEventListener('change',()=>{if(dn){fin();return}dn=true;cb(inp.value);fin()});
+  inp.addEventListener('blur',()=>setTimeout(fin,300));
+  inp.focus();try{inp.showPicker()}catch(x){inp.click()}
+}
+function drawer(){
+  if(DEL){const x=groups(O).find(y=>y.k===DEL);if(!x){DEL=null}else{const tot=x.g.reduce((a,o)=>a+(x.st==='wait'?left(o):sent(o)),0);$('over').innerHTML='<div class="dlgscrim" data-dno></div><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">삭제할까요?</h2><p>'+esc(x.p.ko+' · '+rounds(x.g)+' · '+fmtN(tot)+'장')+'</p><div class="acts"><button class="b" data-dno>취소</button><button class="b red" data-delok="'+esc(x.k)+'">삭제</button></div></div>';const f=document.querySelector('[data-delok]');if(f)f.focus();return}}
+  if(SHOWP){$('over').innerHTML='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 사전"><div class="dh"><div><h2>상품 사전</h2><p>메시지에 이 이름들 중 무엇을 써도 찾아져요</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db"><div class="plist">'+P.map(p=>'<div><span class="ph" style="width:36px;height:42px;font-size:11.5px">'+esc(p.ko.replace(/\s/g,'').slice(0,2))+'</span><span>'+btag(p.b)+' <b>'+esc(p.ko)+'</b><small>'+esc(p.en)+' · '+esc(p.al.slice(0,4).join(', '))+'</small></span></div>').join('')+'</div></div></aside>';return}
+  if(!OPEN){$('over').innerHTML='';return}
+  const x=groups(O).find(y=>y.k===OPEN);if(!x){OPEN=null;$('over').innerHTML='';return}
+  const o=x.g[0],st=x.st,p=x.p;
+  const sd=firstOf(x.g,'shipDate'),gz=firstOf(x.g,'gzArr'),pt=firstOf(x.g,'portDate'),eta=firstOf(x.g,'eta');
+  let h='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 상세"><div class="dh"><span class="ph">'+phOf(x)+'</span><div>'+btag(p.b)+'<h2>'+esc(p.ko)+'</h2><p>'+esc(p.en)+' · '+esc(rounds(x.g))+'</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db">';
+  if(x.chk)h+='<div class="warn">'+esc(x.chk)+'</div>';
+  const chip=(k,lbl,v,on)=>'<div class="c'+(on?' on':'')+'"><button class="m" data-st="'+k+'"><small>'+lbl+'</small><b>'+(v?esc(mdw(v)):'눌러서 날짜 선택')+'</b></button>'+(v?'<button class="xx" data-stclr="'+k+'" aria-label="날짜 지우기">×</button>':'')+'</div>';
+  h+='<div class="sec"><h3>일정 · 눌러서 달력으로 선택</h3><div class="stg">'+chip('shipDate','배송 중 (출고일)',sd,!!sd)+chip('gzArr','창고 도착 · '+(x.origin||'출고지 미정'),gz,!!gz)+chip('eta','한국 도착 예정',eta,!!eta)+chip('portDate','한국 도착 (실제)',pt,!!pt)+'<p>창고 도착일을 넣으면 한국 도착 예정일이 자동 계산돼요 (광저우 +4일, 빅딜리버리 +2일)</p></div></div>';
+  h+='<div class="sec"><h3>출고지</h3><span class="org" role="group">'+['광저우','빅딜리버리'].map(a=>'<button data-setorg="'+a+'" aria-pressed="'+(x.origin===a)+'">'+a+'</button>').join('')+'</span></div>';
+  const canR=st!=='wait';
+  h+='<div class="sec"><h3>수량</h3><div class="lines"><div><span>차수 · 색</span><span class="r">주문</span><span class="r">출고</span><span class="r">'+(canR?'실제 입고':'남음')+'</span></div>'+x.g.map(r=>'<div><span>'+esc(r.round+'차 · '+colKo(r.color)+sz(r))+'</span><span class="r">'+fmtN(r.qty)+'</span><span class="r">'+(st==='wait'?'—':fmtN(sent(r)))+'</span>'+(canR?'<input type="number" inputmode="numeric" data-rq="'+esc(r.id)+'" value="'+(r.receivedQty!=null&&r.receivedQty!==''?num(r.receivedQty):sent(r))+'" aria-label="실제 입고 수량">':'<span class="r">'+fmtN(left(r))+'</span>')+'</div>').join('')+'</div></div>';
+  h+='<div class="sec"><h3>정보</h3><dl class="kv"><dt>출고 묶음</dt><dd>'+esc(o.lot||(sd?md(sd)+' 출고':'—'))+'</dd><dt>박스</dt><dd>'+esc(o.box||'—')+'</dd><dt>신고가</dt><dd>'+esc(o.decl||'—')+'</dd><dt>운송장</dt><dd>'+esc(o.tracking||'—')+'</dd>'+(o.noteKo?'<dt>메모</dt><dd>'+esc(o.noteKo)+'</dd>':'')+'</dl></div>';
+  if(o.lotRaw)h+='<div class="sec"><h3>출고 메시지 원문</h3><pre class="raw">'+esc(o.lotRaw)+'</pre></div>';
+  h+='</div><div class="df"><button class="del2" data-del="'+esc(x.k)+'">삭제</button>'+(o.lotId&&UNDO.some(u=>u.id===o.lotId)?'<button class="b" data-undo="'+esc(o.lotId)+'">이 출고 등록 취소</button>':'')+(x.chk&&st==='done'?'<button class="b" data-rcvok>차이 확인함</button>':'')+(canR&&!(st==='done'&&!x.chk)?'<button class="b dark" data-rcv>입고 확인</button>':'')+'</div></aside>';
+  $('over').innerHTML=h;
+}
+function toast(t,undoId){const e=$('toast');e.innerHTML=esc(t)+(undoId?'<button data-undo="'+esc(undoId)+'">'+(undoId==='__del'?'되돌리기':'취소')+'</button>':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},undoId?6000:2000)}
+
+/* ===== 이벤트 ===== */
+document.addEventListener('pointerdown',e=>{PTYPE=e.pointerType||'mouse'},true);
+document.addEventListener('submit',e=>{if(e.target.id==='lg'){e.preventDefault();tryLogin($('lgP').value,$('lgN').value.trim())}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,.scrim,.dlgscrim');if(!b){closeSwipes();return}const d=b.dataset;
+  const sw=b.closest('.sw');
+  if(d.del){if(sw)sw.classList.remove('open');DEL=d.del;drawer();return}
+  if(d.delok){doDelete(d.delok);return}
+  if(d.dno!==undefined){DEL=null;drawer();return}
+  if(d.st){const x=groups(O).find(y=>y.k===OPEN);if(!x)return;pickDate(b,firstOf(x.g,d.st),v=>{if(v)setStage(x.g,d.st,v)});return}
+  if(d.stclr){const x=groups(O).find(y=>y.k===OPEN);if(!x)return;setStage(x.g,d.stclr,'');toast('날짜를 지웠어요');return}
+  if(d.setorg){const x=groups(O).find(y=>y.k===OPEN);if(!x)return;const ks=x.g.map(o=>real(o)).filter(Boolean);ks.forEach(r=>save(r.id,{origin:d.setorg}));OPEN=null;render();return}
+  if(sw&&sw.classList.contains('open')){sw.classList.remove('open');return}
+  closeSwipes();
+  if(d.open&&PTYPE!=='touch'){clearTimeout(CLK);const k=d.open;CLK=setTimeout(()=>{OPEN=k;render()},230);return}
+  if(d.tab){TAB=d.tab;render();return}
+  if(d.org!==undefined&&b.closest('.flt')){ORG=d.org;render();return}
+  if(d.br!==undefined){BR=d.br;render();return}
+  if(d.clr!==undefined){Q='';render();return}
+  if(d.chk!==undefined){CHKOPEN=!CHKOPEN;render();return}
+  if(d.open){OPEN=d.open;render();return}
+  if(d.close!==undefined){OPEN=null;SHOWP=false;render();return}
+  if(d.prods!==undefined){SHOWP=true;render();return}
+  if(d.box){(ov[d.box]=ov[d.box]||{}).box=d.v;$('ana').innerHTML=anaHTML();return}
+  if(b.id==='doReg'){register();return}
+  if(d.undo){$('toast').hidden=true;if(d.undo==='__del')undoDelete();else undoReg(d.undo);return}
+  if(d.copy){const t=$(d.copy).textContent;try{navigator.clipboard.writeText(t).then(()=>toast('복사했어요'),()=>toast('복사가 안 돼요 · 길게 눌러 복사'))}catch(_){toast('복사가 안 돼요 · 길게 눌러 복사')}return}
+  if(d.rcv!==undefined){const x=groups(O).find(y=>y.k===OPEN);if(!x)return;let df=false;
+    x.g.forEach(r0=>{const i=document.querySelector('[data-rq="'+r0.id+'"]'),o=real(r0);if(!o)return;const q=i?num(i.value):sent(o);if(q!==sent(o))df=true;const p={receivedQty:q,rcvOk:false,status:'received'};if(!o.portDate)p.portDate=TODAY;save(o.id,p)});
+    OPEN=null;render();toast(df?'수량이 달라서 확인 필요에 남겨뒀어요':'입고 확인했어요');return}
+  if(d.rcvok!==undefined){const x=groups(O).find(y=>y.k===OPEN);if(!x)return;x.g.forEach(r=>save(r.id,{rcvOk:true}));OPEN=null;render();toast('확인 완료');return}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){Q=t.value;render();return}if(t.id==='msg'){MSG=t.value;ov={};$('ana').innerHTML=anaHTML()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.prod!==undefined){ov[d.prod]={prod:t.value};$('ana').innerHTML=anaHTML();return}
+  if(d.col!==undefined){const v=ov[d.col]=ov[d.col]||{};(v.col=v.col||{})[d.si]=t.value;$('ana').innerHTML=anaHTML();return}
+  if(d.rnd!==undefined){const v=ov[d.rnd]=ov[d.rnd]||{};(v.rnd=v.rnd||{})[d.si]=t.value;$('ana').innerHTML=anaHTML()}});
+document.addEventListener('dblclick',e=>{const r=e.target.closest('.r1');if(!r)return;clearTimeout(CLK);DEL=r.dataset.open;drawer()});
+document.addEventListener('touchstart',e=>{const r=e.target.closest('.sw .r1');if(!r){TOUCH=null;return}const t=e.touches[0];TOUCH={r,w:r.parentNode,x:t.clientX,y:t.clientY,dx:0,h:null,open:r.parentNode.classList.contains('open')}},{passive:true});
+document.addEventListener('touchmove',e=>{if(!TOUCH)return;const t=e.touches[0],dx=t.clientX-TOUCH.x,dy=t.clientY-TOUCH.y;if(TOUCH.h===null&&(Math.abs(dx)>8||Math.abs(dy)>8))TOUCH.h=Math.abs(dx)>Math.abs(dy);if(!TOUCH.h)return;TOUCH.dx=dx;const bs=TOUCH.open?-92:0,v=Math.max(-120,Math.min(0,bs+dx));TOUCH.r.style.transition='none';TOUCH.r.style.transform='translateX('+v+'px)'},{passive:true});
+document.addEventListener('touchend',()=>{if(!TOUCH)return;const T=TOUCH;TOUCH=null;T.r.style.transition='';T.r.style.transform='';if(!T.h)return;const end=(T.open?-92:0)+T.dx;closeSwipes(T.w);if(end<-46)T.w.classList.add('open');else T.w.classList.remove('open');T.w.dataset.swiped='1';setTimeout(()=>{delete T.w.dataset.swiped},350)});
+document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w&&w.dataset.swiped){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(DEL){DEL=null;drawer();return}if(OPEN||SHOWP){OPEN=null;SHOWP=false;render()}}});
+window.__v3={R:()=>R,O:()=>O,render,groups,parse,plan,setMsg:v=>{MSG=v},anaHTML,setAuth:(rows)=>{AUTH=true;R=rows.map(normSt);rebuild();render()},stOf,chkOf};
+render();
+const sp=lsGet('lvPass'),sn=lsGet('lvName');
+if(sp)tryLogin(sp,sn||'',true).then(ok=>{if(!ok){render()}});
+}
+</script>
+</body>
+</html>
