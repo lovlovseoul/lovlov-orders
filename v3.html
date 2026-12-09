@@ -290,7 +290,7 @@ function chkOf(o){
   if(s==='go'){if(!o.shipDate)return '출고일 없음';if(o.eta&&o.eta<TODAY)return '도착 예정 '+diff(o.eta,TODAY)+'일 지남'}
   return '';
 }
-const KEYOF=o=>{const s=stOf(o);return PK(o)+'|'+(o.origin||'')+'|'+s+'|'+(s==='wait'?(o.round||''):(o.shipDate||'')+'|'+o.status)};
+const KEYOF=o=>{const s=stOf(o);return PK(o)+'|'+(o.origin||'')+'|'+s+'|'+(o.round||'')+'|'+(s==='wait'?'':(o.shipDate||'')+'|'+o.status)};
 function groups(list){const m=new Map();list.forEach(o=>{const k=KEYOF(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.entries()].map(([k,g])=>({k,g,st:stOf(g[0]),p:prodOf(g[0]),origin:g[0].origin||'',chk:g.map(chkOf).find(Boolean)||''}))}
 
 /* ===== 검색 ===== */
@@ -535,7 +535,9 @@ function drawer(){
   h+='<div class="sec"><h3>일정 · 눌러서 달력으로 선택</h3><div class="stg">'+chip('shipDate','배송 중 (출고일)',sd,!!sd)+chip('gzArr','창고 도착 · '+(x.origin||'출고지 미정'),gz,!!gz)+chip('eta','한국 도착 예정',eta,!!eta)+chip('portDate','한국 도착 (실제)',pt,!!pt)+'<p>창고 도착일을 넣으면 한국 도착 예정일이 자동 계산돼요 (광저우 +4일, 빅딜리버리 +2일)</p></div></div>';
   h+='<div class="sec"><h3>출고지</h3><span class="org" role="group">'+['광저우','빅딜리버리'].map(a=>'<button data-setorg="'+a+'" aria-pressed="'+(x.origin===a)+'">'+a+'</button>').join('')+'</span></div>';
   const canR=st!=='wait';
-  h+='<div class="sec"><h3>수량</h3><div class="lines"><div><span>차수 · 색</span><span class="r">주문</span><span class="r">출고</span><span class="r">'+(canR?'실제 입고':'남음')+'</span></div>'+x.g.map(r=>'<div><span>'+esc(r.round+'차 · '+colKo(r.color)+sz(r))+'</span><span class="r">'+fmtN(r.qty)+'</span><span class="r">'+(st==='wait'?'—':fmtN(sent(r)))+'</span>'+(canR?'<input type="number" inputmode="numeric" data-rq="'+esc(r.id)+'" value="'+(r.receivedQty!=null&&r.receivedQty!==''?num(r.receivedQty):sent(r))+'" aria-label="실제 입고 수량">':'<span class="r">'+fmtN(left(r))+'</span>')+'</div>').join('')+'</div></div>';
+  const rq=r=>'<div><span>'+esc(colKo(r.color)+sz(r))+'</span><span class="r">'+fmtN(r.qty)+'</span><span class="r">'+(st==='wait'?'—':fmtN(sent(r)))+'</span>'+(canR?'<input type="number" inputmode="numeric" data-rq="'+esc(r.id)+'" value="'+(r.receivedQty!=null&&r.receivedQty!==''?num(r.receivedQty):sent(r))+'" aria-label="실제 입고 수량">':'<span class="r">'+fmtN(left(r))+'</span>')+'</div>';
+  const rds=[...new Set(x.g.map(r=>String(r.round||'')))].sort((a,b)=>num(a)-num(b));
+  h+='<div class="sec"><h3>수량 · 차수별</h3><div class="lines"><div><span>차수 · 색</span><span class="r">주문</span><span class="r">출고</span><span class="r">'+(canR?'실제 입고':'남음')+'</span></div>'+rds.map(rd=>{const g=x.g.filter(r=>String(r.round||'')===rd);return '<div style="background:#F7F7F9;font-weight:700"><span>'+esc(rd+'차')+'</span><span class="r">'+fmtN(g.reduce((a,r)=>a+num(r.qty),0))+'</span><span class="r">'+(st==='wait'?'—':fmtN(g.reduce((a,r)=>a+sent(r),0)))+'</span><span class="r"></span></div>'+g.map(rq).join('')}).join('')+'</div></div>';
   h+='<div class="sec"><h3>정보</h3><dl class="kv"><dt>출고 묶음</dt><dd>'+esc(o.lot||(sd?md(sd)+' 출고':'—'))+'</dd><dt>박스</dt><dd>'+esc(o.box||'—')+'</dd><dt>신고가</dt><dd>'+esc(o.decl||'—')+'</dd><dt>운송장</dt><dd>'+esc(o.tracking||'—')+'</dd>'+(o.noteKo?'<dt>메모</dt><dd>'+esc(o.noteKo)+'</dd>':'')+'</dl></div>';
   if(o.lotRaw)h+='<div class="sec"><h3>출고 메시지 원문</h3><pre class="raw">'+esc(o.lotRaw)+'</pre></div>';
   h+='</div><div class="df"><button class="del2" data-del="'+esc(x.k)+'">삭제</button>'+(o.lotId&&UNDO.some(u=>u.id===o.lotId)?'<button class="b" data-undo="'+esc(o.lotId)+'">이 출고 등록 취소</button>':'')+(x.chk&&st==='done'?'<button class="b" data-rcvok>차이 확인함</button>':'')+(canR&&!(st==='done'&&!x.chk)?'<button class="b dark" data-rcv>입고 확인</button>':'')+'</div></aside>';
