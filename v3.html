@@ -215,7 +215,11 @@ const PROD={};P.forEach(p=>{PROD[p.b+'|'+p.en]=p});
 const prodOf=o=>PROD[PK(o)]||{b:PK(o)[0],en:o.name||'',ko:o.nameKo||o.name||'(이름 없음)',al:[]};
 const COL={'그레이':['GRAY','GREY'],'회색':['GRAY','GREY'],'차콜':['CHARCOAL','DARK GRAY'],'다크그레이':['DARK GRAY','CHARCOAL'],'보라':['PURPLE'],'퍼플':['PURPLE'],'블랙':['BLACK'],'검정':['BLACK'],'화이트':['WHITE'],'아이보리':['IVORY'],'크림':['CREAM'],'크림베이지':['CREAM BEIGE'],'오트밀':['OATMEAL'],'베이지':['BEIGE'],'브라운':['BROWN'],'카키':['KHAKI'],'네이비':['NAVY'],'멜란지':['MELANGE GREY'],'멜란지그레이':['MELANGE GREY'],'코코아':['COCOA'],'토프':['TAUPE'],'애쉬그레이':['ASH GRAY'],'애쉬':['ASH GRAY'],'미스티베이지':['MISTY BEIGE']};
 const KO={GRAY:'그레이',GREY:'그레이',DARKGRAY:'다크그레이',CHARCOAL:'차콜',PURPLE:'보라',BLACK:'블랙',WHITE:'화이트',IVORY:'아이보리',CREAM:'크림',CREAMBEIGE:'크림베이지',OATMEAL:'오트밀',BEIGE:'베이지',BROWN:'브라운',KHAKI:'카키',NAVY:'네이비',MELANGEGREY:'멜란지',COCOA:'코코아',TAUPE:'토프',ASHGRAY:'애쉬그레이',MISTYBEIGE:'미스티베이지'};
-const colKo=c=>KO[norm(c)]||c||'';
+let LANG=(function(){try{return localStorage.getItem('v3Lang')==='zh'?'zh':'ko'}catch(e){return 'ko'}})();
+const ZH={GRAY:'灰色',GREY:'灰色',DARKGRAY:'深灰',CHARCOAL:'炭灰',PURPLE:'紫色',BLACK:'黑色',WHITE:'白色',IVORY:'象牙白',CREAM:'奶油色',CREAMBEIGE:'奶油米色',OATMEAL:'燕麦色',BEIGE:'米色',BROWN:'棕色',KHAKI:'卡其',NAVY:'藏青',MELANGEGREY:'麻灰',COCOA:'可可色',TAUPE:'灰褐色',ASHGRAY:'烟灰色',MISTYBEIGE:'雾米色'};
+const colKoK=c=>KO[norm(c)]||c||'';
+const colKo=c=>LANG==='zh'?(ZH[norm(c)]||c||''):colKoK(c);
+const nm=p=>LANG==='zh'?(p.zh||p.en):p.ko;
 const sz=o=>o.size&&!/ONE|FREE/i.test(o.size)?' '+o.size:'';
 const btag=b=>b==='L'?'<span class="tag tL">LESSETTER</span>':'<span class="tag tV">LOVLOV</span>';
 const otag=o=>o==='빅딜리버리'?'<span class="tag tO">빅딜</span>':o==='광저우'?'<span class="tag tG">광저우</span>':'';
@@ -290,7 +294,7 @@ const KEYOF=o=>{const s=stOf(o);return PK(o)+'|'+(o.origin||'')+'|'+s+'|'+(s==='
 function groups(list){const m=new Map();list.forEach(o=>{const k=KEYOF(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.entries()].map(([k,g])=>({k,g,st:stOf(g[0]),p:prodOf(g[0]),origin:g[0].origin||'',chk:g.map(chkOf).find(Boolean)||''}))}
 
 /* ===== 검색 ===== */
-function hay(o){const p=prodOf(o);return [p.ko,p.en,p.al.join(' '),o.color,colKo(o.color),o.size,o.round+'차',md(o.shipDate),o.origin,p.b==='L'?'레세터 LESSETTER':'로브로브 LOVLOV'].join(' ')}
+function hay(o){const p=prodOf(o);return [p.ko,p.en,p.al.join(' '),o.color,colKoK(o.color),o.size,o.round+'차',md(o.shipDate),o.origin,p.b==='L'?'레세터 LESSETTER':'로브로브 LOVLOV'].join(' ')}
 function hit(o,q){
   const toks=q.trim().split(/\s+/).filter(Boolean);if(!toks.length)return true;
   const h=hay(o),hn=norm(h),hc=cho(hn),p=prodOf(o),words=h.toUpperCase().split(/[^0-9A-Z가-힣]+/).filter(w=>w.length>2).concat(p.al.map(norm),[norm(p.ko),norm(p.en)]);
@@ -343,13 +347,33 @@ function plan(p){
     return {lot,i,key,box,lines,ship};
   });
 }
-function logi(p,pl){let tot=0;const rows=pl.map((x,n)=>{const pr=PROD[x.key];const rs=[...new Set(x.lines.flatMap(l=>l.parts.map(pp=>pp.o.round+'차')))];const cs=x.lines.map(l=>(l.sg.c||colKo(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q);const q=x.lot.segs.reduce((a,s)=>a+s.q,0);tot+=q;return (n+1)+'. '+(pr?pr.ko:x.lot.name)+(rs.length?' '+rs.join('·'):'')+' - '+fmtN(q)+'장 ('+cs.join(' / ')+')'+(x.box==='O'?' · 박스 갈이':'')});return '안녕하세요, '+md(p.date)+' 중국 출고된 상품 공유드립니다.\n\n'+rows.join('\n')+'\n\n총 '+fmtN(tot)+'장입니다. 확인 부탁드릴게요!'}
-function cleanMsg(p,pl){return '출고 '+md(p.date)+' 해운\n\n'+pl.map((x,n)=>{const pr=PROD[x.key];return '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.charAt(n)+' '+(pr?pr.ko:x.lot.name)+'\n수량: '+x.lines.map(l=>(l.sg.c||colKo(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q+'장').join(' / ')+'\n박스: '+x.box+(x.lot.decl?'\n신고가: '+x.lot.decl:'')}).join('\n\n')}
+function logi(p,pl){let tot=0;const rows=pl.map((x,n)=>{const pr=PROD[x.key];const rs=[...new Set(x.lines.flatMap(l=>l.parts.map(pp=>pp.o.round+'차')))];const cs=x.lines.map(l=>(l.sg.c||colKoK(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q);const q=x.lot.segs.reduce((a,s)=>a+s.q,0);tot+=q;return (n+1)+'. '+(pr?pr.ko:x.lot.name)+(rs.length?' '+rs.join('·'):'')+' - '+fmtN(q)+'장 ('+cs.join(' / ')+')'+(x.box==='O'?' · 박스 갈이':'')});return '안녕하세요, '+md(p.date)+' 중국 출고된 상품 공유드립니다.\n\n'+rows.join('\n')+'\n\n총 '+fmtN(tot)+'장입니다. 확인 부탁드릴게요!'}
+function cleanMsg(p,pl){return '출고 '+md(p.date)+' 해운\n\n'+pl.map((x,n)=>{const pr=PROD[x.key];return '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.charAt(n)+' '+(pr?pr.ko:x.lot.name)+'\n수량: '+x.lines.map(l=>(l.sg.c||colKoK(l.col))+(l.sg.s?' '+l.sg.s:'')+' '+l.sg.q+'장').join(' / ')+'\n박스: '+x.box+(x.lot.decl?'\n신고가: '+x.lot.decl:'')}).join('\n\n')}
 
+
+/* ===== 중국어 번역 (화면 글자만 바꿈) ===== */
+const ZP=[['창고 도착일을 넣으면 한국 도착 예정일이 자동 계산돼요','填写仓库到达日后，韩国预计到达日会自动计算'],['메시지에 이 이름들 중 무엇을 써도 찾아져요','消息里使用以下任一名称都能识别'],['수량이 달라서 확인 필요에 남겨뒀어요','数量不一致，已保留在“需确认”'],['변경하면 기존 현황판에도 반영돼요','修改后原看板也会同步'],['광저우 출고 메시지를 붙여넣으세요','请粘贴广州发货消息'],['상품명, 색상, 차수 검색','搜索商品名、颜色、批次'],['실제 데이터와 연결됨','已连接实际数据'],['지금 오는 물건이 없어요','目前没有在途商品'],['비밀번호가 맞지 않아요','密码不正确'],['이미 등록한 메시지예요','该消息已登记过'],['한국 물류 문구 복사','复制韩国物流文案'],['눌러서 달력으로 선택','点击从日历选择'],['다시 시도해 주세요','请重试'],['이 출고 등록 취소','撤销本次发货登记'],['광저우 전달용 복사','复制给广州的版本'],['검색 결과가 없어요','没有搜索结果'],['출고 메시지로 추가','通过发货消息添加'],['출고 메시지 원문','发货消息原文'],['눌러서 날짜 선택','点击选择日期'],['등록을 취소했어요','已撤销登记'],['한국 도착 예정','韩国预计到达'],['날짜를 지웠어요','已清除日期'],['복사가 안 돼요','无法复制'],['길게 눌러 복사','长按复制'],['실제 입고 수량','实际入库数量'],['개만 골라주세요','个，请手动选择'],['빨간 상품','红色商品'],['연결이 안 돼요','无法连接'],['입고 확인했어요','已确认入库'],['아직 출고 전','尚未发货'],['창고 도착 전','尚未到仓库'],['중국사입 현황','中国采购看板'],['날짜 지우기','清除日期'],['출고 메시지','发货消息'],['출고지 미정','发货地未定'],['출고일 없음','无发货日'],['상품 고르기','选择商品'],['차이 확인함','已确认差异'],['아직 없어요','暂无'],['날짜 없음','无日期'],['창고 도착','到达仓库'],['복사했어요','已复制'],['입고 확인','确认入库'],['출고 묶음','发货批次'],['저장 실패','保存失败'],['삭제했어요','已删除'],['입고 완료','已入库'],['되돌렸어요','已恢复'],['주문 없음','无订单'],['한국 도착','韩国到达'],['실제 입고','实际入库'],['양식 복사','复制模板'],['출고 등록','登记发货'],['박스 갈이','换箱'],['삭제할까요','确定删除吗'],['확인 필요','需确认'],['확인 완료','确认完成'],['도착 예정','预计到达'],['공장 잔량','工厂余量'],['상품 사전','商品词典'],['색 고르기','选择颜色'],['되돌리기','恢复'],['색 없음','无颜色'],['출고 전','发货前'],['배송 중','运输中'],['중국사입','中国采购'],['빅딜리버리','BigDeal物流'],['빅딜','BigDeal'],['광저우','广州'],['로브로브','LOVLOV'],['레세터','LESSETTER'],['비밀번호','密码'],['오는 중','在途'],['들어가기','进入'],['신고가','申报价'],['운송장','运单号'],['출고지','发货地'],['출고일','发货日'],['브랜드','品牌'],['지우기','清除'],['테스트','测试'],['출고','发货'],['예정','预计'],['일정','日程'],['메모','备注'],['삭제','删除'],['수량','数量'],['박스','换箱'],['검색','搜索'],['오늘','今天'],['전체','全部'],['남음','剩余'],['취소','取消'],['초과','超出'],['실제','实际'],['추가','追加'],['입고','入库'],['정보','信息'],['차수','批次'],['상품','商品'],['도착','到达'],['주문','订单'],['닫기','关闭'],['등록','登记'],['양식','模板'],['위안','元'],['장입니다','件']].sort((a,b)=>b[0].length-a[0].length);
+const WD={'일':'周日','월':'周一','화':'周二','수':'周三','목':'周四','금':'周五','토':'周六'};
+function zhs(t){
+  if(!/[가-힣]/.test(t))return t;
+  t=t.replace(/\(([일월화수목금토])\)/g,(m,w)=>'('+WD[w]+')').replace(/(\d+)년 (\d+)월/g,'$1年$2月').replace(/(\d+)일 지남/g,'已过$1天').replace(/(\d[\d,]*)\s?[장건]/g,'$1件').replace(/(\d+)차/g,'第$1批').replace(/(\d+)일/g,'$1天');
+  ZP.forEach(p=>{if(t.indexOf(p[0])>=0)t=t.split(p[0]).join(p[1])});
+  return t;
+}
+let zbusy=false;
+function zhAll(root){
+  if(LANG!=='zh'||zbusy)return;zbusy=true;
+  try{
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);let n;const L=[];while(n=w.nextNode())L.push(n);
+    L.forEach(n=>{const pe=n.parentElement;if(!pe||pe.closest('pre,textarea,script,style,[data-nt]'))return;const v=zhs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});
+    root.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{['placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[가-힣]/.test(v))e.setAttribute(a,zhs(v))})});
+  }finally{zbusy=false}
+}
+new MutationObserver(()=>zhAll(document.body)).observe(document.body,{childList:true,subtree:true,characterData:true});
 /* ===== 화면 상태 ===== */
 let DEL=null,DELUNDO=null,PTYPE='mouse',CLK=null,TOUCH=null,TAB='go',Q='',OPEN=null,UNDO=[],SHOWP=false,CHKOPEN=false,ORG='',BR='';const SEEN=new Set();
 const base=()=>O.filter(o=>hit(o,Q)&&(!ORG||(o.origin||'')===ORG)&&(!BR||(BR==='L')===(o.brand==='lessetter')));
-const ini=p=>esc(p.ko.replace(/\s/g,'').slice(0,2));
+const ini=p=>esc(nm(p).replace(/\s/g,'').slice(0,2));
 const rounds=g=>[...new Set(g.map(o=>o.round+'차'))].sort().join('·');
 const phOf=x=>{const t=x.g.map(o=>TH[o.id]).find(Boolean);return t?'<img src="'+esc(t)+'" alt="">':ini(x.p)};
 function qtyLine(x){const by={};x.g.forEach(o=>{const k=colKo(o.color)+sz(o);const b=by[k]||(by[k]={q:0,ord:0});b.q+=x.st==='wait'?left(o):sent(o);b.ord+=num(o.qty)});
@@ -372,7 +396,7 @@ function row(x){
   }
   const fl=x.st!=='wait'?factoryLeft(x):0;
   const bad=!!x.chk&&x.st!=='done';
-  return '<div class="sw"><button class="del" data-del="'+esc(x.k)+'" tabindex="-1">삭제</button><button class="r1'+(bad?' bad':'')+'" data-open="'+esc(x.k)+'"><span class="ph">'+phOf(x)+'</span><span class="mid"><span class="rd">'+btag(x.p.b)+otag(x.origin)+esc(rounds(x.g))+'</span><b>'+esc(x.p.ko)+'</b><span class="q">'+qtyLine(x)+(fl?' <i>· 공장 잔량 '+fmtN(fl)+'</i>':'')+'</span></span><span class="rt">'+rt+'</span><span class="chev" aria-hidden="true">›</span></button></div>';
+  return '<div class="sw"><button class="del" data-del="'+esc(x.k)+'" tabindex="-1">삭제</button><button class="r1'+(bad?' bad':'')+'" data-open="'+esc(x.k)+'"><span class="ph">'+phOf(x)+'</span><span class="mid"><span class="rd">'+btag(x.p.b)+otag(x.origin)+esc(rounds(x.g))+'</span><b>'+esc(nm(x.p))+'</b><span class="q">'+qtyLine(x)+(fl?' <i>· 공장 잔량 '+fmtN(fl)+'</i>':'')+'</span></span><span class="rt">'+rt+'</span><span class="chev" aria-hidden="true">›</span></button></div>';
 }
 function sortKey(x){return firstOf(x.g,'eta')||firstOf(x.g,'shipDate')||'9999'}
 function render(){
@@ -383,7 +407,7 @@ function render(){
   }
   const all=groups(base()),go=all.filter(x=>x.st==='go').sort((a,b)=>sortKey(a).localeCompare(sortKey(b))),wt=all.filter(x=>x.st==='wait'),dn=all.filter(x=>x.st==='done'),chk=all.filter(x=>x.chk);
   const cnt=o=>O.filter(r=>hit(r,Q)&&(o.org===undefined||(r.origin||'')===o.org)&&(o.br===undefined||(o.br==='L')===(r.brand==='lessetter'))).length;
-  let h='<div class="top"><h1>중국사입</h1><span class="tst">V3 테스트</span><div class="tabs" role="tablist"><button data-tab="go" aria-pressed="'+(TAB==='go')+'">오는 중<b>'+go.length+'</b></button><button data-tab="done" aria-pressed="'+(TAB==='done')+'">입고 완료</button></div></div>';
+  let h='<div class="top"><h1>중국사입</h1><span class="tst">V3 테스트</span><div class="seg" role="group" aria-label="language"><button data-lang="ko" aria-pressed="'+(LANG==='ko')+'">한국어</button><button data-lang="zh" aria-pressed="'+(LANG==='zh')+'">中文</button></div><div class="tabs" role="tablist"><button data-tab="go" aria-pressed="'+(TAB==='go')+'">오는 중<b>'+go.length+'</b></button><button data-tab="done" aria-pressed="'+(TAB==='done')+'">입고 완료</button></div></div>';
   if(TAB==='go'){
     h+='<section class="box in" aria-label="출고 등록"><textarea id="msg" placeholder="광저우 출고 메시지를 붙여넣으세요" aria-label="출고 메시지">'+esc(MSG)+'</textarea><div class="row"><details><summary>양식</summary><pre id="tpl">출고 12/9 해운\n\n① 모크넥 롱슬리브\n수량: 그레이 293장 / 차콜 55장\n박스: X\n신고가: 30위안\n\n② 포그니 니트\n수량: 보라 50장 / 그레이 100장\n박스: X\n신고가: 78위안</pre><button class="b" data-copy="tpl">양식 복사</button></details></div><div id="ana">'+anaHTML()+'</div></section>';
   }
@@ -416,7 +440,7 @@ function anaHTML(){
   if(dup)h+='<div class="warn">이미 등록한 메시지예요</div>';
   if(errs)h+='<div class="warn">빨간 상품 '+errs+'개만 골라주세요</div>';
   PL.forEach(x=>{const pr=PROD[x.key];const bad=!x.key||x.lines.some(l=>!l.parts.length);
-    h+='<div class="it'+(bad?' err':'')+'"><div class="h">'+(pr?btag(pr.b)+'<b>'+esc(pr.ko)+'</b>':'<select data-prod="'+x.i+'" aria-label="상품"><option value="">'+esc(x.lot.name||'상품')+' → 상품 고르기</option>'+P.map(p=>'<option value="'+esc(p.b+'|'+p.en)+'">'+(p.b==='L'?'레세터':'로브로브')+' · '+esc(p.ko)+'</option>').join('')+'</select>')+(pr&&norm(pr.ko)!==norm(x.lot.name)?'<small>'+esc(x.lot.name)+'</small>':'')+'<span class="boxp" role="group" aria-label="박스"><button data-box="'+x.i+'" data-v="X" aria-pressed="'+(x.box!=='O')+'">박스 X</button><button data-box="'+x.i+'" data-v="O" aria-pressed="'+(x.box==='O')+'">박스 O +2일</button></span></div><div class="chips">';
+    h+='<div class="it'+(bad?' err':'')+'"><div class="h">'+(pr?btag(pr.b)+'<b>'+esc(nm(pr))+'</b>':'<select data-prod="'+x.i+'" aria-label="상품"><option value="">'+esc(x.lot.name||'상품')+' → 상품 고르기</option>'+P.map(p=>'<option value="'+esc(p.b+'|'+p.en)+'">'+(p.b==='L'?'레세터':'로브로브')+' · '+esc(nm(p))+'</option>').join('')+'</select>')+(pr&&norm(pr.ko)!==norm(x.lot.name)?'<small>'+esc(x.lot.name)+'</small>':'')+'<span class="boxp" role="group" aria-label="박스"><button data-box="'+x.i+'" data-v="X" aria-pressed="'+(x.box!=='O')+'">박스 X</button><button data-box="'+x.i+'" data-v="O" aria-pressed="'+(x.box==='O')+'">박스 O +2일</button></span></div><div class="chips">';
     x.lines.forEach(l=>{
       if(!l.col){h+='<span class="chip">'+esc((l.sg.c||'색 없음')+' '+l.sg.q)+'<select data-col="'+x.i+'" data-si="'+l.si+'" aria-label="색"><option value="">색 고르기</option>'+l.cols.map(c=>'<option value="'+esc(c)+'">'+esc(colKo(c))+'</option>').join('')+'</select></span>';return}
       if(!l.parts.length){h+='<span class="chip">'+esc(colKo(l.col)+' '+l.sg.q)+'<span class="ov">주문 없음</span></span>';return}
@@ -464,7 +488,7 @@ function doDelete(k){
     if(o._v){const par=raw(o._v);if(par){keep.push({id:par.id,patch:{qty:par.qty}});save(par.id,{qty:num(par.shippedQty)})}}
     else{const r=raw(o.id);if(r){keep.push({id:r.id,patch:JSON.parse(JSON.stringify(r)),del:true});delRaw(r.id)}}
   });
-  DELUNDO=keep;DEL=null;OPEN=null;render();toast(x.p.ko+' 삭제했어요','__del');
+  DELUNDO=keep;DEL=null;OPEN=null;render();toast(nm(x.p)+' 삭제했어요','__del');
 }
 function undoDelete(){if(!DELUNDO)return;DELUNDO.forEach(d=>{if(d.del){R.push(d.patch);rebuild();pending++;finish(rpc('save_order',{p:pass,oid:d.id,patch:d.patch}))}else save(d.id,d.patch)});DELUNDO=null;render();toast('되돌렸어요')}
 function closeSwipes(except){document.querySelectorAll('.sw.open').forEach(w=>{if(w!==except)w.classList.remove('open')})}
@@ -499,13 +523,13 @@ function pickDate(btn,cur,cb){
   inp.focus();try{inp.showPicker()}catch(x){inp.click()}
 }
 function drawer(){
-  if(DEL){const x=groups(O).find(y=>y.k===DEL);if(!x){DEL=null}else{const tot=x.g.reduce((a,o)=>a+(x.st==='wait'?left(o):sent(o)),0);$('over').innerHTML='<div class="dlgscrim" data-dno></div><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">삭제할까요?</h2><p>'+esc(x.p.ko+' · '+rounds(x.g)+' · '+fmtN(tot)+'장')+'</p><div class="acts"><button class="b" data-dno>취소</button><button class="b red" data-delok="'+esc(x.k)+'">삭제</button></div></div>';const f=document.querySelector('[data-delok]');if(f)f.focus();return}}
-  if(SHOWP){$('over').innerHTML='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 사전"><div class="dh"><div><h2>상품 사전</h2><p>메시지에 이 이름들 중 무엇을 써도 찾아져요</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db"><div class="plist">'+P.map(p=>'<div><span class="ph" style="width:36px;height:42px;font-size:11.5px">'+esc(p.ko.replace(/\s/g,'').slice(0,2))+'</span><span>'+btag(p.b)+' <b>'+esc(p.ko)+'</b><small>'+esc(p.en)+' · '+esc(p.al.slice(0,4).join(', '))+'</small></span></div>').join('')+'</div></div></aside>';return}
+  if(DEL){const x=groups(O).find(y=>y.k===DEL);if(!x){DEL=null}else{const tot=x.g.reduce((a,o)=>a+(x.st==='wait'?left(o):sent(o)),0);$('over').innerHTML='<div class="dlgscrim" data-dno></div><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">삭제할까요?</h2><p>'+esc(nm(x.p)+' · '+rounds(x.g)+' · '+fmtN(tot)+'장')+'</p><div class="acts"><button class="b" data-dno>취소</button><button class="b red" data-delok="'+esc(x.k)+'">삭제</button></div></div>';const f=document.querySelector('[data-delok]');if(f)f.focus();return}}
+  if(SHOWP){$('over').innerHTML='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 사전"><div class="dh"><div><h2>상품 사전</h2><p>메시지에 이 이름들 중 무엇을 써도 찾아져요</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db"><div class="plist">'+P.map(p=>'<div><span class="ph" style="width:36px;height:42px;font-size:11.5px">'+esc(p.ko.replace(/\s/g,'').slice(0,2))+'</span><span>'+btag(p.b)+' <b>'+esc(nm(p))+'</b><small>'+esc(p.en)+' · '+esc(p.al.slice(0,4).join(', '))+'</small></span></div>').join('')+'</div></div></aside>';return}
   if(!OPEN){$('over').innerHTML='';return}
   const x=groups(O).find(y=>y.k===OPEN);if(!x){OPEN=null;$('over').innerHTML='';return}
   const o=x.g[0],st=x.st,p=x.p;
   const sd=firstOf(x.g,'shipDate'),gz=firstOf(x.g,'gzArr'),pt=firstOf(x.g,'portDate'),eta=firstOf(x.g,'eta');
-  let h='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 상세"><div class="dh"><span class="ph">'+phOf(x)+'</span><div>'+btag(p.b)+'<h2>'+esc(p.ko)+'</h2><p>'+esc(p.en)+' · '+esc(rounds(x.g))+'</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db">';
+  let h='<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-label="상품 상세"><div class="dh"><span class="ph">'+phOf(x)+'</span><div>'+btag(p.b)+'<h2>'+esc(nm(p))+'</h2><p>'+esc(p.en)+' · '+esc(rounds(x.g))+'</p></div><button class="x" data-close aria-label="닫기">×</button></div><div class="db">';
   if(x.chk)h+='<div class="warn">'+esc(x.chk)+'</div>';
   const chip=(k,lbl,v,on)=>'<div class="c'+(on?' on':'')+'"><button class="m" data-st="'+k+'"><small>'+lbl+'</small><b>'+(v?esc(mdw(v)):'눌러서 날짜 선택')+'</b></button>'+(v?'<button class="xx" data-stclr="'+k+'" aria-label="날짜 지우기">×</button>':'')+'</div>';
   h+='<div class="sec"><h3>일정 · 눌러서 달력으로 선택</h3><div class="stg">'+chip('shipDate','배송 중 (출고일)',sd,!!sd)+chip('gzArr','창고 도착 · '+(x.origin||'출고지 미정'),gz,!!gz)+chip('eta','한국 도착 예정',eta,!!eta)+chip('portDate','한국 도착 (실제)',pt,!!pt)+'<p>창고 도착일을 넣으면 한국 도착 예정일이 자동 계산돼요 (광저우 +4일, 빅딜리버리 +2일)</p></div></div>';
@@ -520,10 +544,12 @@ function drawer(){
 function toast(t,undoId){const e=$('toast');e.innerHTML=esc(t)+(undoId?'<button data-undo="'+esc(undoId)+'">'+(undoId==='__del'?'되돌리기':'취소')+'</button>':'');e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},undoId?6000:2000)}
 
 /* ===== 이벤트 ===== */
+document.documentElement.lang=LANG;
 document.addEventListener('pointerdown',e=>{PTYPE=e.pointerType||'mouse'},true);
 document.addEventListener('submit',e=>{if(e.target.id==='lg'){e.preventDefault();tryLogin($('lgP').value,$('lgN').value.trim())}});
 document.addEventListener('click',e=>{const b=e.target.closest('button,.scrim,.dlgscrim');if(!b){closeSwipes();return}const d=b.dataset;
   const sw=b.closest('.sw');
+  if(d.lang){LANG=d.lang;try{localStorage.setItem('v3Lang',LANG)}catch(_){}render();return}
   if(d.del){if(sw)sw.classList.remove('open');DEL=d.del;drawer();return}
   if(d.delok){doDelete(d.delok);return}
   if(d.dno!==undefined){DEL=null;drawer();return}
@@ -562,7 +588,7 @@ document.addEventListener('touchend',()=>{if(!TOUCH)return;const T=TOUCH;TOUCH=n
 document.addEventListener('click',e=>{const w=e.target.closest('.sw');if(w&&w.dataset.swiped){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(DEL){DEL=null;drawer();return}if(OPEN||SHOWP){OPEN=null;SHOWP=false;render()}}});
 window.__v3={R:()=>R,O:()=>O,render,groups,parse,plan,setMsg:v=>{MSG=v},anaHTML,setAuth:(rows)=>{AUTH=true;R=rows.map(normSt);rebuild();render()},stOf,chkOf};
-render();
+render();zhAll(document.body);
 const sp=lsGet('lvPass'),sn=lsGet('lvName');
 if(sp)tryLogin(sp,sn||'',true).then(ok=>{if(!ok){render()}});
 }
