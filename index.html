@@ -153,6 +153,17 @@ button{cursor:pointer}
 .login{max-width:340px;margin:12vh auto;padding:24px 20px;display:flex;flex-direction:column;gap:12px}
 .login h1{margin:0 0 4px;font-size:20px}
 .login input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:#FCFCFD}
+/* 목록 카드 글씨·사진 크게 */
+.ph{width:54px;height:64px}
+.mid b{font-size:18px;line-height:1.35}
+.mid .q{font-size:15.5px}
+.mid{word-break:keep-all;overflow-wrap:anywhere}
+.mid .q i{display:inline-block}
+.mid .rd{font-size:14px}
+.rt b{font-size:18px}
+.rt small{font-size:14px}
+.rt .tg{font-size:13px}
+@media(max-width:480px){.r1{gap:10px;padding:12px}.mid b{font-size:16.5px}.mid .q{font-size:15px}.mid .rd{font-size:13px}.rt b{font-size:16.5px}.rt small{font-size:13px}.chev{display:none}}
 </style>
 </head>
 <body>
@@ -411,7 +422,7 @@ function render(){
   const cnt=o=>O.filter(r=>hit(r,Q)&&(o.org===undefined||(r.origin||'')===o.org)&&(o.br===undefined||(o.br==='L')===(r.brand==='lessetter'))).length;
   let h='<div class="top"><h1>중국사입</h1><div class="seg" role="group" aria-label="language"><button data-lang="ko" aria-pressed="'+(LANG==='ko')+'">한국어</button><button data-lang="zh" aria-pressed="'+(LANG==='zh')+'">中文</button></div><div class="tabs" role="tablist"><button data-tab="go" aria-pressed="'+(TAB==='go')+'">오는 중<b>'+go.length+'</b></button><button data-tab="done" aria-pressed="'+(TAB==='done')+'">입고 완료</button></div></div>';
   if(TAB==='go'){
-    h+='<section class="box in" aria-label="출고 등록"><textarea id="msg" placeholder="광저우 출고 메시지를 붙여넣으세요" aria-label="출고 메시지">'+esc(MSG)+'</textarea><div class="row"><details><summary>양식</summary><pre id="tpl">출고 12/9 해운\n\n① 모크넥 롱슬리브\n수량: 그레이 293장 / 차콜 55장\n박스: X\n신고가: 30위안\n\n② 포그니 니트\n수량: 보라 50장 / 그레이 100장\n박스: X\n신고가: 78위안</pre><button class="b" data-copy="tpl">양식 복사</button></details></div><div id="ana">'+anaHTML()+'</div></section>';
+    h+='<section class="box in" aria-label="출고 등록"><textarea id="msg" placeholder="광저우 출고 메시지를 붙여넣으세요" aria-label="출고 메시지">'+esc(MSG)+'</textarea><div class="row"><details><summary>양식</summary><pre id="tpl">출고 12/9 해운\n\n① 모크넥 롱슬리브\n수량: 그레이 293장 / 차콜 55장\n박스: X\n신고가: 00위안\n\n② 포그니 니트\n수량: 보라 50장 / 그레이 100장\n박스: X\n신고가: 00위안</pre><button class="b" data-copy="tpl">양식 복사</button></details></div><div id="ana">'+anaHTML()+'</div></section>';
   }
   h+='<label class="find"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" value="'+esc(Q)+'" placeholder="상품명, 색상, 차수 검색" aria-label="검색">'+(Q?'<button data-clr aria-label="지우기">×</button>':'')+'</label>';
   h+='<div class="flt"><div class="seg" role="group" aria-label="출고지">'+[['','전체'],['광저우','광저우'],['빅딜리버리','빅딜리버리']].map(a=>'<button data-org="'+a[0]+'" aria-pressed="'+(ORG===a[0])+'">'+a[1]+'<b>'+cnt(a[0]===''?{}:{org:a[0]})+'</b></button>').join('')+'</div><div class="seg" role="group" aria-label="브랜드">'+[['','전체'],['V','LOVLOV'],['L','LESSETTER']].map(a=>'<button data-br="'+a[0]+'" aria-pressed="'+(BR===a[0])+'">'+a[1]+'</button>').join('')+'</div></div>';
